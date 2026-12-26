@@ -6,9 +6,10 @@ import { type SimOut, simOne } from "./simOne";
 export const LEVER_KEYS = ["fed", "qe", "buy", "give", "tax", "tar", "oil", "priv"] as const;
 export type LeverKey = (typeof LEVER_KEYS)[number];
 
-/** A lever's run with the mortgage rate added; `mort` aliases `l`, as legacy's `done()`. */
+/** A lever's run with the mortgage rate added. */
 export type Run = SimOut & { mort: number[] };
-const done = (o: SimOut): Run => Object.assign(o, { mort: o.l });
+/** Adds `mort` (aliasing `l`), as legacy's `done()`; the explainer uses it outside `run()` too. */
+export const done = (o: SimOut): Run => Object.assign(o, { mort: o.l });
 
 export interface Scenario {
   /** Lever settings; missing or zero means not moved. */
@@ -20,7 +21,8 @@ export interface Scenario {
 }
 
 export interface Result {
-  /** Each moved lever at weak, central and strong. */
+  /** Each moved lever at weak, central and strong. Legacy keeps the lever object here (`p.l`);
+   *  this keeps its key, and the page looks the name up in `L`. */
   parts: { k: LeverKey; r: [Run, Run, Run] }[];
   /** The extra support the zero floor withholds, or null when the floor never bites. */
   floor: Run | null;
