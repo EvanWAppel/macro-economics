@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>US economy levers</title>
+<meta name="claude:search" content="An interactive explorer of the United States economy. Move eight faders, such as the Fed's interest rate, federal spending, taxes, tariffs and oil, and watch nine linked measures of GDP, jobs, inflation, rates and debt respond over five years. Looks like a two-colour print poster: blue ink is the forecast, red ink is your scenario, and they overprint where they agree. Also a macroeconomics simulator, policy sandbox or economy model with cited sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#fff,#08090d);--ink:light-dark(#00171a,#f6f1f7);--soft:light-dark(#4d5f63,#a9a9b8);--line:light-dark(#00171a26,#ffffff2e);--red:light-dark(#f5391b,#ff5a3c);--blue:light-dark(#0066f0,#3d7bff);--field:light-dark(#0066f0,#0b2f8f);--hotfield:light-dark(#ff5236,#a3210c);--onhot:light-dark(#00171a,#fff);--foot:light-dark(#00171a,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--mix:multiply}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--mix:screen}}
+:root[data-theme=dark]{--mix:screen}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,ol{margin:0}p{max-width:64ch;text-wrap:pretty}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.band{padding:clamp(48px,7vw,104px) max(3.2vw,16px)}.in{max-width:1360px;margin:auto}
+h2{font-weight:800;font-stretch:125%;font-size:clamp(30px,4.6vw,64px);line-height:1;letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:16px;font-weight:700;line-height:1.25}
+.fig{font-weight:700;font-stretch:88%;letter-spacing:-.035em;line-height:.95;font-variant-numeric:lining-nums}
+button,select{font:600 15px/1.2 Archivo,Arial,sans-serif;color:inherit;min-height:44px;border-radius:0;cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* masthead: two printing plates */
+.top{padding-top:clamp(14px,2vw,28px);padding-bottom:clamp(36px,4vw,64px)}
+h1{font-weight:850;font-stretch:125%;font-size:clamp(64px,14.9vw,217px);line-height:.8;letter-spacing:-.055em;margin-left:-.045em;padding:.08em 0 .14em}
+.pl{position:relative;display:inline-block;color:var(--blue);isolation:isolate;white-space:nowrap}
+.pl::after{content:attr(data-t);position:absolute;inset:0;color:var(--red);mix-blend-mode:var(--mix);transform:translate(var(--dx,0),var(--dy,0))}
+.intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 20px;align-items:start;padding-bottom:26px}
+.intro .say{grid-column:1/8;font-size:clamp(20px,2.05vw,29px);line-height:1.2;font-weight:600;letter-spacing:-.015em;max-width:none;min-height:3.6em;text-wrap:balance}
+.intro div{grid-column:9/13;font-size:15px;line-height:1.45}
+.ib{color:var(--blue);font-weight:700}.ir{color:var(--red);font-weight:700}
+
+/* console */
+.desk{border-top:3px solid var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:0 22px;align-items:center;border-bottom:1px solid var(--line)}
+.bar button{padding:0;border-bottom:3px solid transparent;border-top:3px solid transparent}.bar button:hover{border-bottom-color:var(--ink)}.bar button[aria-pressed=true]{border-bottom-color:var(--red)}.bar button:disabled{opacity:.35;cursor:default;border-color:transparent}
+.bar .sp{flex:1}
+.bar label{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px}
+select{border-bottom:2px solid var(--ink);padding:0 4px;min-height:34px;font-size:16px;background:var(--paper)}
+input[type=checkbox]{appearance:none;width:38px;height:20px;margin:0;border:2px solid var(--ink);position:relative;cursor:pointer;flex:none}
+input[type=checkbox]::after{content:"";position:absolute;inset:2px auto 2px 2px;width:14px;background:var(--ink);transition:left .15s}input[type=checkbox]:checked{background:var(--red)}input[type=checkbox]:checked::after{left:18px;background:var(--ink)}
+.levers{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-bottom:3px solid var(--ink)}
+.lev{padding:12px 12px 12px 0;border-right:1px solid var(--line);display:grid;grid-template-rows:auto auto 1fr auto;padding-left:12px}.lev:first-child{padding-left:0}.lev:last-child{border:0;padding-right:0}
+.lev label{font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap}
+.lev output{font-size:15px;line-height:1.3;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}.lev.on output{color:var(--ink);font-weight:700}
+.lev small{font-size:13px;line-height:1.3;color:var(--soft);min-height:2.6em}
+.fd{position:relative;height:146px;margin:10px 0;isolation:isolate;touch-action:none;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 13px) 50% 8px/34px 131px no-repeat}
+.fd::before{content:"";position:absolute;left:calc(50% - 1px);width:2px;top:0;bottom:0;background:var(--ink)}
+.fd i{position:absolute;left:12%;right:12%;height:16px;bottom:calc(var(--p)*(100% - 16px));mix-blend-mode:var(--mix)}
+.fd .z{background:var(--blue);--p:var(--z)}.fd .v{background:var(--red);--p:var(--v)}
+.fd input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab;writing-mode:vertical-lr;direction:rtl;appearance:none}
+.fd input:active{cursor:grabbing}
+.fd input::-webkit-slider-thumb{appearance:none;width:90px;height:16px}
+.fd:has(:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
+
+/* results */
+.res{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:0 28px;padding-top:18px}
+.hero{display:grid;grid-template-rows:auto 1fr auto}
+.hero h3{font-size:22px;letter-spacing:-.01em}.hero .sub{color:var(--soft);font-size:15px}
+.nums{display:flex;gap:28px;align-items:flex-end;margin:10px 0 6px;flex-wrap:wrap}.nums div{display:grid;gap:4px}.nums span{font-size:14px;font-weight:600}
+.nums .fig{font-size:clamp(64px,8vw,116px)}.nums .b .fig{font-size:clamp(34px,4vw,58px)}
+svg{display:block;width:100%;isolation:isolate;overflow:visible;touch-action:pan-y;cursor:ew-resize}svg .mx{mix-blend-mode:var(--mix)}
+svg text{font:500 14px Archivo,Arial,sans-serif;fill:var(--soft)}svg text.q{fill:var(--ink);font-weight:700}
+#big{height:250px}
+.scrub{padding:0 14px 0 34px}.scrub input{display:block;width:100%;height:32px;margin:0;appearance:none;background:linear-gradient(var(--ink),var(--ink)) 0 50%/100% 2px no-repeat;cursor:ew-resize}
+.scrub input::-webkit-slider-thumb{appearance:none;width:12px;height:26px;background:var(--ink)}.scrub input::-moz-range-thumb{width:12px;height:26px;border:0;border-radius:0;background:var(--ink)}
+.yrs{position:relative;height:24px;margin:0 6px;font-size:14px;color:var(--soft);padding-top:2px}.yrs span{position:absolute;transform:translateX(-50%)}.bar .ur{display:flex;gap:22px}.bar .try{color:var(--soft);font-size:15px}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:1px solid var(--line)}
+.mini{text-align:left;padding:9px 12px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;align-content:space-between;font-weight:400;position:relative}
+.minis .mini:nth-child(3n){border-right:0;padding-right:0}.minis .mini:nth-child(n+7){border-bottom:0}
+.mini strong{font-size:15px;line-height:1.2}.mini .fig{font-size:clamp(28px,2.9vw,40px);display:block;margin-top:5px}
+.mini em{font-style:normal;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}.mini svg{height:44px;margin-top:6px;pointer-events:none}
+.mini[aria-pressed=true]::before{content:"";position:absolute;top:-1px;left:0;right:0;height:6px;background:var(--red)}.mini:hover strong{text-decoration:underline;text-underline-offset:3px}
+.key{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:14px;max-width:none;padding-top:16px;color:var(--ink)}.key span{display:flex;gap:8px;align-items:center}.key i{width:30px;height:6px;background:var(--red)}.key .b i{background:var(--blue)}.key .o i{background:light-dark(#00171a,#ffa9ff)}.key .h i{height:14px;background:radial-gradient(circle,var(--red) 1.2px,transparent 1.5px) 0 0/5px 5px}
+
+/* fields */
+.field{background:var(--field);color:#fff}.field :focus-visible,.hotf :focus-visible,.foot :focus-visible{outline-color:currentColor}
+.lead{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px 20px;align-items:end;margin-bottom:clamp(24px,3vw,44px)}.lead h2{grid-column:1/9}.lead p{grid-column:9/13;font-size:16px}
+.tabs{display:flex;gap:0 24px;flex-wrap:wrap;border-top:3px solid;border-bottom:1px solid #fff6}.tabs button{padding:0;border-bottom:4px solid transparent;border-top:4px solid transparent;opacity:.85}.tabs button:hover{opacity:1;border-bottom-color:#fff8}.tabs [aria-pressed=true]{opacity:1;border-bottom-color:#fff}
+.steps{list-style:none;padding:26px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.steps li{padding:0 18px;border-left:1px solid #fff6;display:grid;grid-template-rows:auto auto 1fr;gap:10px}.steps li:first-child{padding-left:0;border:0}
+.steps .fig{font-size:clamp(44px,5.3vw,78px);white-space:nowrap}.steps .fig small{font-size:.3em;letter-spacing:0;font-weight:600;margin-left:.2em}
+.steps p{font-size:15px;line-height:1.45}
+.hotf{background:var(--hotfield);color:var(--onhot)}
+.now{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:3px solid}.now div{padding:14px 18px 26px 0;border-bottom:1px solid}.now div:nth-child(n+5){border-bottom:0}
+.now dd{font-size:clamp(44px,5.7vw,84px);font-weight:700;font-stretch:80%;letter-spacing:-.045em;line-height:1;white-space:nowrap}.now dt{font-size:15px;line-height:1.35;max-width:26ch;margin-top:6px}
+
+/* waterfall */
+.pick{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:18px;margin-bottom:18px}.pick select{font-size:18px;font-weight:700}
+.bars{border-top:3px solid var(--ink)}.bars>div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 110px;gap:16px;align-items:center;border-bottom:1px solid var(--line);min-height:58px}
+.bars .tr{position:relative;height:58px;isolation:isolate}.bars i{position:absolute;top:13px;height:32px;background:var(--red);mix-blend-mode:var(--mix);min-width:2px}.bars u{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--blue)}
+.bars output{text-align:right;font-size:26px}.bars .nm{font-weight:600}.bars .tot .nm{font-weight:800}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700;min-height:44px;display:inline-flex;align-items:center;border-bottom:2px solid;list-style:none}summary::-webkit-details-marker{display:none}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.4}th,td{text-align:left;padding:12px 18px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700;border-bottom:3px solid var(--ink);vertical-align:bottom}td{font-variant-numeric:tabular-nums}
+#full td,#full th{font-size:14px;padding:7px 16px 7px 0}#full td{white-space:nowrap}
+.rg{position:relative;display:block;height:16px;margin:3px 0 4px;background:linear-gradient(var(--ink),var(--ink)) 0 50%/100% 1px no-repeat}.rg s{position:absolute;top:0;left:0;right:0;height:16px;background:radial-gradient(circle,var(--red) 1.3px,transparent 1.6px) 0 0/5px 5px var(--paper)}.rg b{position:absolute;top:0;width:5px;height:16px;margin-left:-2px;background:var(--red)}
+#ass td:nth-child(2){width:32%}#ass td:nth-child(3){width:38%}.rl{display:flex;justify-content:space-between;font-size:14px;gap:10px}.rl{position:relative;min-height:20px}.rl b{font-weight:700;position:absolute;transform:translateX(-50%)}
+#chk td{font-size:16px}#chk td:last-child{font-weight:700;font-size:20px;line-height:1.2;width:30%}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,6vw,96px)}.two h2{font-size:clamp(28px,3vw,42px);margin-bottom:20px}
+ul.gap{margin:0;padding:0;list-style:none;border-top:3px solid var(--ink)}ul.gap li{padding:11px 0;border-bottom:1px solid var(--line)}
+.foot{background:var(--foot);color:#fff}ol.src{columns:3;column-gap:36px;padding:0;list-style:none;font-size:15px;line-height:1.4;border-top:3px solid;padding-top:18px}ol.src li{break-inside:avoid;margin-bottom:16px}ol.src a{font-weight:700}ol.src span{color:#ffffffb8}
+.strip{display:none}
+@media(max-width:1020px){
+.levers{grid-template-columns:repeat(4,minmax(0,1fr))}.lev:nth-child(5){padding-left:0}.lev:nth-child(4){border-right:0;padding-right:0}.lev:nth-child(-n+4){border-bottom:1px solid var(--line)}.fd{height:120px;background-size:34px 105px}
+.res{grid-template-columns:minmax(0,1fr);gap:24px}.minis{border-left:0;border-top:1px solid var(--line)}.minis .mini:nth-child(3n+1){padding-left:0}
+.intro .say{grid-column:1/-1;min-height:0}.intro div,.lead h2,.lead p{grid-column:1/-1}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:3px solid var(--ink);font-size:13px;line-height:1.2;padding:7px 0;gap:10px}.strip b{display:block;font-size:20px;font-stretch:88%}
+.steps{grid-template-columns:minmax(0,1fr)}.steps li,.steps li:first-child{grid-template-columns:minmax(0,38%) minmax(0,1fr);grid-template-rows:auto 1fr;padding:16px 0;border:0;border-bottom:1px solid #fff6;gap:4px 20px}.steps .fig{grid-row:2}.steps h3{grid-column:1/-1}.steps p{grid-row:2}
+ol.src{columns:2}}
+@media(max-width:640px){
+h1{font-size:21.5vw}h1 .pl{display:block;width:max-content}
+.levers{grid-template-columns:minmax(0,1fr)}.lev,.lev:first-child,.lev:last-child,.lev:nth-child(n){grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;padding:9px 0 7px;border-right:0;border-bottom:1px solid var(--line)}.lev:last-child{border-bottom:0}.lev small{grid-column:1/-1;min-height:0}
+.fd{grid-column:1/-1;height:40px;margin:4px 0;touch-action:pan-y;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 13px) 8px 50%/calc(100% - 16px) 22px no-repeat}.fd::before{left:0;right:0;width:auto;top:19px;bottom:auto;height:2px}
+.fd i{top:0;bottom:0;height:auto;width:16px;right:auto;left:calc(var(--p)*(100% - 16px))}.fd input{writing-mode:horizontal-tb;direction:ltr}.fd input::-webkit-slider-thumb{width:16px;height:40px}
+.bar .sp{display:none}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.minis .mini:nth-child(n){border-bottom:1px solid var(--line);border-right:0;padding:9px 10px 8px 0}.minis .mini:nth-child(odd){border-right:1px solid var(--line)}.minis .mini:nth-child(even){padding-left:10px}.minis .mini:last-child{grid-column:1/-1;border:0}
+.now{grid-template-columns:repeat(2,minmax(0,1fr))}.now div:nth-child(n){border-bottom:1px solid;padding-bottom:16px}.now div:nth-child(n+7){border-bottom:0}.now dd{font-size:clamp(36px,12.4vw,60px)}
+.two{grid-template-columns:minmax(0,1fr)}ol.src{columns:1}
+.bars>div{grid-template-columns:minmax(0,1fr) 100px;gap:0 10px;padding:8px 0}.bars .tr{grid-column:1/-1;grid-row:2;height:34px}.bars i{top:4px;height:26px}
+.steps li,.steps li:first-child{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.steps .fig,.steps p{grid-row:auto}.steps .fig{font-size:60px}
+.stack thead{display:none}.stack tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}.stack td,#ass td:nth-child(n),#chk td:nth-child(n){border:0;padding:3px 0;width:auto}.stack td:first-child{font-weight:700}#chk td+td::before{content:attr(data-l) ": ";color:var(--soft);font-weight:400;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="band top"><div class="in">
+<h1 aria-label="Pull a lever on the US economy"><span class="pl" data-t="Pull a">Pull a</span> <span class="pl" data-t="lever">lever</span></h1>
+<div class="intro"><p class="say" id="say" aria-live="polite"></p>
+<div><p><span class="ib">Blue ink</span> is the official forecast for the US economy (<a data-c="cboDec"></a>). <span class="ir">Red ink</span> is yours. Where they agree, they print as one. The headline slips sideways with GDP and up or down with inflation.</p></div></div>
+<div class="desk"><div class="bar" id="presets" role="group" aria-label="Ready-made scenarios"></div>
+<div class="strip" id="strip" aria-hidden="true"></div>
+<section class="levers" id="levers" aria-label="Levers"></section>
+<div class="bar"><label><input type="checkbox" id="fedrule" checked><span>Let the Fed respond, using a <a data-c="rules">Taylor rule</a></span></label>
+<label for="dur">Levers stay <select id="dur"><option value="20">for all five years</option><option value="8">for two years</option><option value="4">for one year</option></select></label><span class="sp"></span><span class="ur"><button id="undo">Undo</button><button id="reset">Reset all</button></span></div>
+<section class="res" aria-label="Results"><div class="hero"><div><h3 id="ht"></h3><div class="sub" id="hs"></div>
+<div class="nums"><div class="ir"><b class="fig" id="hv"></b><span>Yours, <output id="qo"></output></span></div><div class="ib b"><b class="fig" id="hb"></b><span>Forecast</span></div></div></div>
+<svg id="big" role="img"></svg><div class="scrub"><input type="range" id="q" min="0" max="19" step="1" aria-label="Quarter to read"><div class="yrs" aria-hidden="true"><span style="left:0.0%">2027</span><span style="left:21.1%">2028</span><span style="left:42.1%">2029</span><span style="left:63.2%">2030</span><span style="left:84.2%">2031</span></div></div></div>
+<div class="minis" id="charts" role="group" aria-label="Choose the measure to enlarge"></div></section>
+<p class="key"><span class="b"><i></i>CBO forecast</span><span><i></i>Your scenario</span><span class="o"><i></i>Both agree</span><span class="h"><i></i>Range from weak to strong estimates</span></p>
+</div></div></header>
+
+<section class="band field"><div class="in"><div class="lead"><h2>How the effect travels</h2><p id="howp"></p></div>
+<div class="tabs" id="tabs" role="group" aria-label="Choose a lever to explain"></div><ol class="steps" id="steps"></ol></div></section>
+
+<section class="band"><div class="in"><div class="lead"><h2>Which lever is doing the work</h2><p>Start at the blue line, which is the forecast. Each red bar picks up where the last one ended.</p></div>
+<div class="pick"><label for="met">Split the change in</label><select id="met"></select><span id="split"></span></div>
+<div class="bars" id="bars"></div>
+<details><summary>All results by quarter</summary><div class="scroll" tabindex="0"><table id="full"></table></div></details></div></section>
+
+<section class="band hotf"><div class="in"><div class="lead"><h2>Where the economy stands in December 2026</h2>
+<p>Inflation is well above the Fed’s 2% goal while unemployment is low, which is why the Fed is raising rates. Extra spending now adds more to prices and rates than it would in a slump.</p></div><dl class="now">
+<div><dd>4–4.25%</dd><dt>Fed funds target, set December 9 (<a data-c="fomc"></a>)</dt></div>
+<div><dd>3.8%</dd><dt>PCE inflation in the year to November. Core is 3.4% (<a data-c="pce"></a>)</dt></div>
+<div><dd>4.0%</dd><dt>Unemployment in November (<a data-c="jobs"></a>)</dt></div>
+<div><dd>4.3%</dd><dt>Annualized real GDP growth in the third quarter (<a data-c="gdp"></a>)</dt></div>
+<div><dd>5.03%</dd><dt>10-year Treasury yield, December 24 (<a data-c="ten"></a>)</dt></div>
+<div><dd>7.21%</dd><dt>30-year mortgage, December 24 (<a data-c="pmms"></a>)</dt></div>
+<div><dd>$2.0tn</dd><dt>Federal deficit in fiscal 2026, 6.2% of GDP (<a data-c="mbr"></a>)</dt></div>
+<div><dd>101%</dd><dt>Federal debt held by the public, share of GDP (<a data-c="cboFeb"></a>)</dt></div></dl></div></section>
+
+<section class="band"><div class="in"><div class="lead"><h2>Where the numbers come from</h2>
+<p>Economists disagree about how strong most of these effects are. The bold mark is the setting behind each red line. The dots run from the weak setting to the strong one. This is a teaching model, not a forecast.</p></div>
+<table class="stack"><thead><tr><th>Effect</th><th>Weak, central and strong</th><th>Evidence</th></tr></thead><tbody id="ass"></tbody></table></div></section>
+
+<section class="band" style="padding-top:0"><div class="in"><div class="lead"><h2>Does it match published results?</h2>
+<p>Your browser runs these tests on the same model that draws the charts. It lands near most benchmarks. It understates the rise in unemployment from tariffs, and its central case for Fed rate moves is on the cautious side.</p></div>
+<table class="stack"><thead><tr><th>Test</th><th>Published</th><th>This model</th></tr></thead><tbody id="chk"></tbody></table></div></section>
+
+<section class="band" style="padding-top:0"><div class="in two"><div><h2>What it leaves out</h2>
+<ul class="gap"><li><strong>Expectations.</strong> People here trust that inflation will return to 2%. If that trust broke, inflation would rise faster and cost more to bring down. <a data-c="hazell"></a> argue that this anchoring explains much of inflation’s stability.</li>
+<li><strong>The dollar, stocks and house prices</strong> are only present inside the overall effect of interest rates.</li>
+<li><strong>Bad times are different.</strong> Government spending does more when the economy is slack and the Fed holds still. <a data-c="wr"></a> put the eight-quarter effect of $1 of demand at $0.50 to $2.50 then, against about $0.20 to $0.80 near full capacity.</li>
+<li><strong>Long-run supply.</strong> Tax rates, public investment and immigration also change how much the economy can produce. Those effects are missing here.</li>
+<li><strong>Foreign retaliation</strong> to tariffs is not a separate lever.</li></ul></div>
+<div><h2>How the forecast is set up</h2>
+<ul class="gap"><li>Growth, inflation, unemployment and interest rates follow <a data-c="cboDec"></a> through 2029. I hold the 2029 values for 2030 and 2031.</li>
+<li>Four-quarter growth and inflation in 2027 are worked out from quarterly rates. The early 2026 inflation quarters are inferred from the annual figure.</li>
+<li>The debt path joins up <a data-c="cboFeb"></a> figures for 2026, 2030 and 2036. The deficit is held at its fiscal 2026 share of GDP.</li>
+<li>The mortgage rate is the 10-year yield plus today’s gap of 2.2 points.</li>
+<li>1% of GDP is about $320 billion.</li>
+<li>The federal funds rate can’t fall below zero. When the levers push it there, the lost support shows up as its own bar.</li></ul></div></div></section>
+
+<section class="band foot"><div class="in"><div class="lead"><h2>Read further</h2><p>Data checked December 25, 2026.</p></div><ol class="src" id="src"></ol></div></section>
+
+<script>
+// A small linear quarterly model. Everything is a deviation from CBO's December 2026 baseline.
+// Each lever is simulated on its own, so the total can be split into lever contributions.
+const N = 20; // quarters: 2027 Q1 to 2031 Q4
+
+// [weak, central, strong] strength for each effect
+const P = {
+  buy:   [0.6, 1.0, 1.5],     // GDP per $1 of federal purchases, no Fed response
+  give:  [0.3, 0.6, 1.3],     // GDP per $1 of transfers
+  tax:   [0.3, 0.6, 2.0],     // GDP lost per $1 of income tax
+  priv:  [0.7, 1.0, 1.3],     // GDP per $1 of private spending shift
+  rate:  [0.7, 1.4, 3.5],     // GDP lost per point of borrowing cost, held
+  qe:    [0.06, 0.13, 0.2],   // points off the 10-year yield per $1tn bought
+  tarP:  [0.05, 0.08, 0.1],   // price level per point of tariff
+  tarY:  [0.02, 0.03, 0.045], // GDP lost per point of tariff
+  tarRev:[0.045, 0.053, 0.063], // revenue, % of GDP, per point of tariff
+  oilP:  [0.015, 0.02, 0.045],  // headline price level per 1% on oil
+  oilC:  [0.004, 0.006, 0.01],  // of which core
+  oilY:  [0.0034, 0.006, 0.01], // GDP lost per 1% on oil
+  okun:  [0.4, 0.45, 0.5],    // unemployment points per 1% of GDP
+  phil:  [0.2, 0.34, 0.6]     // inflation points per point of unemployment
+};
+const LONG = 0.45;    // 10-year yield move per point on the funds rate
+const DEBT_BP = 0.02; // 10-year yield points per point of debt/GDP
+const STAB = 0.27;    // automatic stabilisers, % of GDP per 1% output gap
+const ROLL = 0.07;    // share of federal debt repriced each quarter
+
+// one lever, one strength. mask[t] is the lever's setting in quarter t; fed = Taylor rule on
+function simOne(k, mask, fed, s, n = N) {
+  const p = Object.fromEntries(Object.entries(P).map(([a, v]) => [a, v[s]]));
+  const o = { y: [], u: [], pi: [], ff: [], l: [], def: [], price: [], core: [], eff: [], cum: [] };
+  let F = 0, M = 0, z = 0, S = 0, u = 0, pd = 0, rule = 0, tp = 0, oh = 0, oc = 0, price = 0, core = 0, eff = 0, debt = 0;
+  const prev = (a, t, j) => t - j >= 0 ? a[t - j] : 0;
+  for (let t = 0; t < n; t++) {
+    const x = mask[t];
+    const yl = t ? o.y[t - 1] : 0;
+    // the Fed: Taylor (1993) weights on core inflation and output, phased in
+    const coreYoY = t ? o.core[t - 1] - prev(o.core, t, 5) : 0;
+    rule = fed ? 0.7 * rule + 0.3 * (1.5 * coreYoY + 0.5 * yl) : 0;
+    const ff = rule + (k === 'fed' ? x : 0);
+    const l = LONG * ff - (k === 'qe' ? p.qe * x : 0) + DEBT_BP * debt;
+    // rates to spending, with a lag
+    z = 0.7 * z + 0.3 * (0.5 * ff + 0.5 * l);
+    M = 0.75 * M - 0.25 * p.rate * z;
+    // direct spending effects
+    const d = k === 'buy' ? p.buy * x : k === 'give' ? p.give * x : k === 'tax' ? -p.tax * x : k === 'priv' ? p.priv * x : 0;
+    F = 0.4 * F + 0.6 * d;
+    // supply shocks
+    const sd = k === 'tar' ? -p.tarY * x : k === 'oil' ? -p.oilY * x : 0;
+    S = 0.75 * S + 0.25 * sd;
+    const y = F + M + S;
+    u = 0.5 * u - 0.5 * p.okun * y;
+    pd = 0.7 * pd - 0.3 * p.phil * u;             // annualised demand-driven inflation
+    const tp0 = tp, oh0 = oh, oc0 = oc;
+    if (k === 'tar') tp = 0.55 * tp + 0.45 * p.tarP * x;
+    if (k === 'oil') { oh = 0.4 * oh + 0.6 * (p.oilP - p.oilC) * x; oc = 0.75 * oc + 0.25 * p.oilC * x; }
+    core += pd / 4 + (tp - tp0) + (oc - oc0);
+    price += pd / 4 + (tp - tp0) + (oc - oc0) + (oh - oh0);
+    // the budget, % of GDP at an annual rate; positive = bigger deficit
+    eff = (1 - ROLL) * eff + ROLL * 0.5 * (ff + l);
+    const prim = (k === 'buy' || k === 'give' ? x : 0) - (k === 'tax' ? x : 0) - (k === 'tar' ? p.tarRev * x : 0) - STAB * y;
+    const def = prim + eff * 1.05 + 0.036 * debt;
+    const y0 = yl, p0 = t ? o.price[t - 1] : 0;
+    debt += def / 4 - 1.05 * ((y - y0) + (price - p0)); // a bigger economy shrinks the ratio
+    o.y.push(y); o.u.push(u); o.ff.push(ff); o.l.push(l); o.def.push(def); o.price.push(price); o.core.push(core); o.cum.push(debt); o.eff.push(eff);
+    o.pi.push(price - prev(o.price, t, 4));
+  }
+  o.debt = o.cum;
+  o.g = o.y.map((v, t) => v - prev(o.y, t, 4));
+  return o;
+}
+
+</script>
+<script>
+{
+const $ = i => document.getElementById(i);
+// ---------- sources: [short label, full title, url, note]
+const SRC = {
+ cboDec:['CBO, December 2026','CBO’s Current View of the Economy From 2027 to 2029','https://www.cbo.gov/publication/62934','The baseline for every chart.'],
+ cboFeb:['CBO, February 2026','The Budget and Economic Outlook: 2026 to 2036','https://www.cbo.gov/publication/62105','Debt path and interest costs.'],
+ mbr:['CBO, November 2026','Monthly Budget Review: Summary for Fiscal Year 2026','https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf','Actual deficit and revenues.'],
+ rates:['CBO, October 2026','Projections of Deficits and Debt Under Two Scenarios With Higher Interest Rates','https://www.cbo.gov/publication/62809','What higher rates do to the debt.'],
+ stab:['CBO, August 2026','Effects of Automatic Stabilizers on the Federal Budget: 2026 to 2036','https://www.cbo.gov/publication/62741','How booms and slumps move the deficit by themselves.'],
+ mpc:['CBO, January 2025','GDP measures of the direct effects of fiscal policy (working paper)','https://www.cbo.gov/system/files/2025-01/61171-GDP.pdf','How much of each dollar different households spend.'],
+ schafer:['Schafer 2024','Revisiting the Relationship Between Debt and Long-Term Interest Rates, CBO Working Paper 2024-05','https://www.cbo.gov/system/files/2024-12/60314-DSIR-WP.pdf','Two hundredths of a point per point of debt.'],
+ wr:['Whalen and Reichling 2015','The Fiscal Multiplier and Economic Policy Analysis in the United States, CBO Working Paper 2015-02','https://ideas.repec.org/p/cbo/wpaper/49925.html','The clearest short guide to multipliers.'],
+ ramey19:['Ramey 2019','Ten Years after the Financial Crisis: What Have We Learned from the Renaissance in Fiscal Research?','https://www.nber.org/papers/w25531','Survey of spending and tax multipliers. A good first read.'],
+ ramey16:['Ramey 2016','Macroeconomic Shocks and Their Propagation','https://www.nber.org/papers/w21978.pdf','Technical survey of how shocks are measured.'],
+ frbus:['Federal Reserve 2014','A Tool for Macroeconomic Policy Analysis (the FRB/US model)','https://www.federalreserve.gov/econresdata/notes/feds-notes/2014/a-tool-for-macroeconomic-policy-analysis.html','The Fed staff’s own large model.'],
+ coibion:['Coibion 2012','Are the Effects of Monetary Policy Shocks Big or Small?','https://nber.org/system/files/working_papers/w17034/w17034.pdf','Explains why studies disagree, and settles on “medium”. The link is the 2011 working paper.'],
+ brooks:['Brooks, Katz and Lustig 2018','Post-FOMC Announcement Drift in U.S. Bond Markets','https://www.nber.org/papers/w25127.pdf','How Fed moves reach the 10-year yield.'],
+ lags:['St. Louis Fed 2023','What Are Long and Variable Lags in Monetary Policy?','https://www.stlouisfed.org/on-the-economy/2023/oct/what-are-long-variable-lags-monetary-policy','Short and readable.'],
+ rules:['Federal Reserve','Policy Rules and How Policymakers Use Them','https://www.federalreserve.gov/monetarypolicy/policy-rules-and-how-policymakers-use-them.htm','The Taylor rule and its relatives.'],
+ bonis:['Bonis, Ihrig and Wei 2017','The Effect of the Federal Reserve’s Securities Holdings on Longer-term Interest Rates','https://www.federalreserve.gov/econres/notes/feds-notes/effect-of-the-federal-reserves-securities-holdings-on-longer-term-interest-rates-20170420.htm','What bond buying did to yields.'],
+ h41:['Federal Reserve H.4.1','Factors Affecting Reserve Balances, December 17, 2026','https://www.federalreserve.gov/releases/h41/current/','The Fed’s weekly balance sheet.'],
+ hazell:['Hazell and coauthors 2022','The Slope of the Phillips Curve: Evidence from U.S. States','https://nber.org/papers/w28005','Why inflation responds only a little to unemployment.'],
+ okun:['Ball, Leigh and Loungani 2013','Okun’s Law: Fit at Fifty?','https://www.nber.org/papers/w18668','The link between output and jobs.'],
+ tarJan:['Yale Budget Lab, January 2026','State of U.S. Tariffs: January 19, 2026','https://budgetlab.yale.edu/sites/default/files/page_to_pdf/1313/publication_1313.pdf','Effects on prices, growth, jobs and revenue.'],
+ tarJul:['Yale Budget Lab, July 2026','The State of U.S. Tariffs','https://budgetlab.yale.edu/sites/default/files/page_to_pdf/1568/publication_1568.pdf','Latest tariff rate I could confirm.'],
+ oilFed:['Federal Reserve 2024','Oil Price Shocks and Inflation in a DSGE Model of the Global Economy','https://www.federalreserve.gov/econres/notes/feds-notes/oil-price-shocks-and-inflation-in-a-dsge-model-of-the-global-economy-20240802.html','A 10% oil shock, traced through.'],
+ oilChi:['Chicago Fed, July 2026','Chicago Fed Letter No. 522','https://www.chicagofed.org/publications/chicago-fed-letter/2026/522','How a 50% oil price rise affects GDP.'],
+ oilBos:['Boston Fed, June 2026','Reassessing the U.S. Economy’s Vulnerability to Oil Shocks','https://www.bostonfed.org/publications/current-policy-perspectives/2026/reassessing-us-economys-vulnerability-oil-shocks','Larger inflation effects, smaller job losses than in the 1970s.'],
+ oilYale:['Yale Budget Lab, 2026','What Are the Macroeconomic Implications of the Recent Turmoil in Oil Markets?','https://budgetlab.yale.edu/research/what-are-macroeconomic-implications-recent-turmoil-oil-markets','The 2026 oil shock.'],
+ fomc:['Federal Reserve, December 2026','FOMC statement, December 9, 2026','https://www.federalreserve.gov/monetarypolicy/files/monetary20261209a1.pdf',''],
+ pce:['BEA, December 2026','Personal Income and Outlays, November 2026','https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026',''],
+ gdp:['BEA, December 2026','GDP (Third Estimate), 3rd Quarter 2026','https://www.bea.gov/sites/default/files/2026-12/gdp3q26-3rd.pdf',''],
+ jobs:['BLS, December 2026','The Employment Situation, November 2026','https://www.bls.gov/news.release/pdf/empsit.pdf',''],
+ pmms:['Freddie Mac','Primary Mortgage Market Survey','https://www.freddiemac.com/pmms',''],
+ ten:['Trading Economics','US 10 Year Treasury Note Yield','https://tradingeconomics.com/united-states/government-bond-yield',''],
+ wti:['Market brief','Oil and yields, December 24, 2026','https://www.samuelandcotrading.com/morning-market-brief-24-december-2026-us-china-trade-truce-oil-retreats/','Oil price used for the oil lever.']
+};
+const c = k => `<a href="${SRC[k][2]}" target="_blank" rel="noopener" title="${SRC[k][1]}">${SRC[k][0]}</a>`;
+document.querySelectorAll('[data-c]').forEach(a => { const s = SRC[a.dataset.c]; a.href = s[2]; a.target = '_blank'; a.rel = 'noopener'; a.title = s[1]; if (!a.textContent) a.textContent = s[0]; });
+$('src').innerHTML = Object.values(SRC).map(s => `<li><a href="${s[2]}" target="_blank" rel="noopener">${s[1]}</a>. ${s[0]}.${s[3] ? ` <span>${s[3]}</span>` : ''}</li>`).join('');
+
+// ---------- baseline
+const yrs = a => Array.from({length:N}, (_, t) => { const y = t / 4 | 0, f = (t % 4 + 1) / 4; return a[y] + (a[y+1] - a[y]) * f; });
+const ten = [5,5,5,...yrs([5,4.9,4.8,4.7,4.7,4.7]).slice(3)];
+const BASE = {
+ y: Array(N).fill(0),
+ g: [2.5,2.6,2.05,2.25,...yrs([2.6,2.2,2.2,2,2,2]).slice(4)],
+ u: yrs([4,4,4.1,4.1,4.1,4.1]),
+ pi: [3.35,3,2.65,2.4,...yrs([3.7,2.4,2.2,2.1,2.1,2.1]).slice(4)],
+ ff: [4.2,4.5,4.5,4.4,...yrs([3.9,4.4,4.2,4.1,4.1,4.1]).slice(4)],
+ l: ten, mort: ten.map(v => v + 2.2),
+ def: Array(N).fill(6.2),
+ debt: Array.from({length:N}, (_, t) => { const y = (t + 1) / 4; return y <= 4 ? 100.6 + 7.4 * y / 4 : 108 + 2 * (y - 4); })
+};
+// [key, title, short name in the splitter, min axis span, digits]
+const M = [['y','Size of the economy','the size of the economy',2,1],['u','Unemployment','unemployment',1.5,1],['pi','Inflation','inflation',2,1],['g','Economic growth','growth',2,1],['ff','Fed funds rate','the Fed funds rate',2,1],['l','10-year Treasury yield','the 10-year yield',1.5,1],['mort','30-year mortgage rate','the mortgage rate',1.5,1],['def','Federal deficit','the deficit',2,1],['debt','Federal debt','the debt',12,0]];
+const SUB = {y:'real GDP against forecast',u:'of the workforce',pi:'PCE prices, year on year',g:'real GDP, year on year',ff:'overnight rate',l:'benchmark long rate',mort:'10-year yield plus 2.2',def:'share of GDP, annual rate',debt:'held by public, share of GDP'};
+const sg = (v, d = 1) => { const r = Math.abs(v).toFixed(d); return (+r === 0 ? '' : v < 0 ? '−' : '+') + r; };
+const qn = t => `Q${t % 4 + 1} ${2027 + (t / 4 | 0)}`;
+
+// ---------- levers
+const gdpD = v => v ? `${sg(v,2)}% GDP` : 'no change';
+const step = (m, h, b) => ({m, h, b});
+const jobs = `Firms adjust hiring to sales. Each 1% of GDP moves unemployment by 0.4 to 0.5 points (${c('okun')}).`;
+const prices = `A tighter job market pushes up pay and prices, and a weaker one cools them. The link is modest: about a third of a point of inflation per point of unemployment (${c('hazell')}).`;
+const fedR = `If you let the Fed respond, it leans against the change by moving rates (${c('rules')}). That claws back part of the effect on output.`;
+const L = [
+ {k:'fed',n:'Fed interest rate',min:-3,max:3,s:.25,ex:1,f:v=>v?`${sg(v,2)} points`:'no change',h:'On top of the path CBO expects',steps:[
+  step('ff','Overnight rate',`The Fed moves the rate banks charge each other. With the response switched on, it later undoes part of the move as the economy reacts (${c('rules')}).`),
+  step('mort','Mortgages and bonds',`Long rates follow only partway, because they reflect where investors think the Fed is heading. Estimates run from 17 basis points on the day to 141 after 50 days per point of surprise (${c('brooks')}).`),
+  step('y','Spending',`Homes, cars and factories bought on credit respond first. Lags are long and hard to predict (${c('lags')}), and studies disagree on the size (${c('coibion')}).`),
+  step('u','Jobs',jobs), step('pi','Prices',prices)]},
+ {k:'qe',n:'Fed bond holdings',min:-2,max:2,s:.25,ex:1,f:v=>v?`${v<0?'−':'+'}$${Math.abs(v).toFixed(2)}tn`:'no change',h:`Now $6.75tn (${c('h41')})`,steps:[
+  step('l','Long-term yields',`Buying bonds raises their price and lowers their yield. Past purchases of about $4.5 trillion held the 10-year yield down by roughly a point (${c('bonis')}). I scale that by the size of the economy.`),
+  step('mort','Mortgages','Mortgage rates are priced off long yields, so they move about as much.'),
+  step('y','Spending','Cheaper long-term credit adds a little spending. At today’s size of economy, even $1 trillion is a small push.'),
+  step('u','Jobs',jobs), step('pi','Prices',prices)]},
+ {k:'buy',n:'Federal purchases',min:-2,max:2,s:.25,ex:1,f:gdpD,h:'Defense, roads, salaries',steps:[
+  step('y','Output',`A dollar the government spends on goods is a dollar of GDP straight away. Most estimates of the full effect lie between $0.60 and $1 (${c('ramey19')}).`),
+  step('u','Jobs',jobs), step('pi','Prices',prices), step('ff','The Fed answers',fedR),
+  step('debt','Debt',`The bill is borrowed. Growth offsets some of it at first, then interest builds. Each point of debt adds about 0.02 points to long rates (${c('schafer')}).`)]},
+ {k:'give',n:'Transfer payments',min:-2,max:3,s:.25,ex:1,f:gdpD,h:'Checks, benefits, Social Security',steps:[
+  step('y','Output',`Only the part that people spend adds to GDP. Low-income households spend about $0.85 of each dollar, high-income ones about $0.29 (${c('mpc')}).`),
+  step('u','Jobs',jobs), step('pi','Prices',prices), step('ff','The Fed answers',fedR),
+  step('debt','Debt',`A transfer adds to the deficit like a purchase but raises output less, so the debt ratio climbs faster (${c('wr')}).`)]},
+ {k:'tax',n:'Income taxes',min:-2,max:2,s:.25,ex:1,f:gdpD,h:'Change in revenue collected',steps:[
+  step('y','Output',`Higher taxes leave households less to spend. This is a real dispute: many models say $1 of tax moves GDP by less than $1, while historical studies find $2 to $3 (${c('ramey19')}).`),
+  step('u','Jobs',jobs), step('pi','Prices',prices), step('ff','The Fed answers',fedR),
+  step('debt','Debt',`Revenue cuts borrowing, and interest savings build on that. A smaller economy gives some of it back (${c('stab')}).`)]},
+ {k:'tar',n:'Average tariff rate',min:-8,max:15,s:1,ex:10,f:v=>v?`${sg(v,0)} points`:'no change',h:`About 11% in July (${c('tarJul')})`,steps:[
+  step('pi','Prices',`Importers pass much of the tax on to shoppers. It raises the price level once, so inflation jumps for about a year and then fades (${c('tarJan')}).`),
+  step('ff','The Fed’s dilemma',`Prices are up while output is down. This rule reacts to the prices. A real Fed might wait for the jump to pass (${c('rules')}).`),
+  step('y','Output',`Higher costs and lower real incomes shrink spending. The 2025–26 tariffs were estimated to take 0.4 points off 2026 growth (${c('tarJan')}).`),
+  step('u','Jobs',jobs),
+  step('debt','Debt',`Tariffs do raise money, about $205 billion for 2026 after economic drag in the same estimate (${c('tarJan')}), so debt falls a little.`)]},
+ {k:'oil',n:'Oil price',min:-50,max:100,s:5,ex:50,f:v=>v?`${sg(v,0)}%, $${Math.round(81*(1+v/100))}`:'$81 a barrel',h:`US crude, December 23 (${c('wti')})`,steps:[
+  step('pi','Prices',`Gasoline moves first, then airfares and shipping. A 10% rise adds about 0.15 points to inflation in a year in a Fed staff model (${c('oilFed')}), and more in recent data (${c('oilBos')}).`),
+  step('ff','The Fed',`I have the rule react to core prices, which leave out fuel, so its response is mild (${c('rules')}).`),
+  step('y','Output',`Drivers have less left to spend, while US producers earn more. The Chicago Fed puts a 50% rise at about −0.17% of GDP (${c('oilChi')}). Yale’s estimate is larger (${c('oilYale')}).`),
+  step('u','Jobs',jobs),
+  step('debt','Debt','The debt ratio dips at first, because higher prices inflate the dollar value of GDP.')]},
+ {k:'priv',n:'Private spending mood',min:-4,max:3,s:.25,ex:-2,f:gdpD,h:'Confidence, investment, stocks. Your own guess',steps:[
+  step('y','Output','Households or firms decide to spend more or less at the same income. No study sets this lever. It lets you create a boom or a slump.'),
+  step('u','Jobs',jobs), step('pi','Prices',prices), step('ff','The Fed answers',fedR),
+  step('debt','Debt',`Nobody passes a law, yet the deficit moves: tax receipts and jobless benefits shift with the economy (${c('stab')}).`)]}
+];
+const PRE = [['Fed hikes two points',{fed:2},20],['Oil spike',{oil:60},4,3],['Stimulus checks',{give:2},4,3],['Trade war',{tar:10},20],['Recession',{priv:-3},8],['Austerity',{buy:-1,tax:1},20]];
+
+// ---------- state
+let S = {v:{fed:2}, fed:true, dur:20, q:7, act:'fed', met:'y'}, undo = [];
+const val = k => S.v[k] || 0;
+const keep = () => { undo.push(JSON.stringify(S)); if (undo.length > 60) undo.shift(); };
+const hot = self.claude?.hot;
+const save = () => { try { hot?.snapshot(() => ({S, undo})); } catch {} };
+
+// ---------- run
+const mask = v => Array.from({length:N}, (_, t) => t < S.dur ? v : 0);
+const done = o => { o.mort = o.l; return o; };
+let R;
+function run() {
+  const parts = L.filter(l => val(l.k)).map(l => ({l, r: [0,1,2].map(s => done(simOne(l.k, mask(val(l.k)), S.fed, s)))}));
+  // zero floor: add just enough to stop the funds rate going negative
+  const off = Array(N).fill(0); let floor = null;
+  const sumff = t => parts.reduce((a, p) => a + p.r[1].ff[t], 0);
+  for (let t = 0; t < N; t++) {
+    const f = off.some(Boolean) ? simOne('fed', off, S.fed, 1).ff[t] : 0;
+    const gap = -(BASE.ff[t] + sumff(t) + f);
+    if (gap > 1e-6) off[t] += gap;
+  }
+  if (off.some(v => v > .02)) floor = done(simOne('fed', off, S.fed, 1));
+  const mid = {}, lo = {}, hi = {};
+  for (const [k] of M) {
+    mid[k] = []; lo[k] = []; hi[k] = [];
+    for (let t = 0; t < N; t++) {
+      let a = floor ? floor[k][t] : 0, up = 0, dn = 0;
+      for (const p of parts) { const x = p.r.map(r => r[k][t]); a += x[1]; up += (Math.max(...x) - x[1]) ** 2; dn += (Math.min(...x) - x[1]) ** 2; }
+      const b = BASE[k][t], fl = k === 'ff' ? 0 : -1e9;
+      mid[k].push(Math.max(fl, b + a)); hi[k].push(b + a + Math.sqrt(up)); lo[k].push(Math.max(fl, b + a - Math.sqrt(dn)));
+    }
+  }
+  R = {parts, floor, mid, lo, hi};
+}
+
+// ---------- draw
+const SHORT = {fed:'Fed rate',qe:'Fed bonds',buy:'Purchases',give:'Transfers',tax:'Income taxes',tar:'Tariffs',oil:'Oil price',priv:'Spending mood'};
+$('presets').innerHTML = '<span class="try">Try</span>' + PRE.map((p, i) => `<button data-p="${i}" aria-pressed="false">${p[0]}</button>`).join('');
+$('levers').innerHTML = L.map(l => { const z = -l.min / (l.max - l.min); return `<div class="lev" id="lv-${l.k}"><label for="r-${l.k}">${SHORT[l.k]}</label><output id="o-${l.k}" for="r-${l.k}"></output><div class="fd" style="--z:${z};--v:${z}"><i class="z"></i><i class="v"></i><input type="range" id="r-${l.k}" min="${l.min}" max="${l.max}" step="${l.s}" value="0"></div><small>${l.h}</small></div>`; }).join('');
+$('charts').innerHTML = M.map(m => `<button class="mini" id="m-${m[0]}" data-m="${m[0]}"><strong>${m[1]}</strong><span><b class="fig" id="c-${m[0]}"></b><em id="d-${m[0]}"></em></span><svg id="s-${m[0]}" aria-hidden="true"></svg></button>`).join('');
+$('tabs').innerHTML = L.map(l => `<button data-t="${l.k}">${l.n}</button>`).join('');
+$('met').innerHTML = M.map(m => `<option value="${m[0]}">${m[2]}</option>`).join('');
+
+const nice = r => { const p = 10 ** Math.floor(Math.log10(r)); return [1,2,2.5,5,10].map(x => x * p).find(x => x >= r - 1e-9); };
+const PAD = {l:40, r:20, t:14, b:4};
+// one chart, two inks: blue forecast, red scenario, overprinted
+function chart(m, svg, big) {
+  const [k, , , span] = m, w = svg.clientWidth || 200, h = svg.clientHeight || 44, pad = big ? PAD : {l:0, r:7, t:7, b:5};
+  const all = [...R.lo[k], ...R.hi[k], ...BASE[k]];
+  let a = Math.min(...all), b = Math.max(...all), st = 1;
+  if (b - a < span) { const e = (span - b + a) / 2; a -= e; b += e; }
+  if (k === 'ff' && a < 0) a = 0;
+  if (big) { st = nice((b - a) / 4); a = Math.floor(a / st + 1e-9) * st; b = Math.ceil(b / st - 1e-9) * st; }
+  const X = t => pad.l + (w - pad.l - pad.r) * t / (N - 1), Y = v => pad.t + (h - pad.t - pad.b) * (b - v) / (b - a);
+  const pts = (d, rev) => { const p = d.map((v, t) => X(t).toFixed(1) + ' ' + Y(v).toFixed(1)); return (rev ? p.reverse() : p).join('L'); };
+  const sw = big ? 7 : 4, x = X(S.q); let s = '';
+  if (big) {
+    s += '<defs><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="1.35" fill="var(--red)"/></pattern></defs>';
+    for (let v = a; v <= b + 1e-9; v += st) s += `<line x1="${pad.l}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="0" y="${Y(v) + 5}">${k === 'y' && v > 1e-9 ? '+' : v < -1e-9 ? '−' : ''}${+Math.abs(v).toFixed(2)}</text>`;
+    s += `<path d="M${pts(R.hi[k])}L${pts(R.lo[k], true)}Z" fill="url(#dots)"/>`;
+  }
+  s += `<line x1="${x}" x2="${x}" y1="${big ? 0 : 2}" y2="${h}" stroke="var(--ink)" stroke-width="${big ? 2 : 1}"/>`;
+  s += `<path class="mx" d="M${pts(BASE[k])}" fill="none" stroke="var(--blue)" stroke-width="${sw}" stroke-linejoin="round"/><path class="mx" d="M${pts(R.mid[k])}" fill="none" stroke="var(--red)" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  if (big) s += `<circle class="mx" cx="${x}" cy="${Y(BASE[k][S.q])}" r="11" fill="var(--blue)"/><circle class="mx" cx="${x}" cy="${Y(R.mid[k][S.q])}" r="11" fill="var(--red)"/>`;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = s;
+}
+const dv = k => R.mid[k][S.q] - BASE[k][S.q];
+const pct = (k, v, d) => k === 'y' ? sg(v, d) + '%' : (v < -.05 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const charts = () => { for (const m of M) chart(m, $('s-' + m[0])); chart(M.find(m => m[0] === S.met), $('big'), true); };
+function paint() { // everything that moves while a lever moves
+  run();
+  const q = S.q;
+  for (const l of L) { const v = val(l.k), r = $('r-' + l.k), sn = Math.round(v / l.s) * l.s; if (+r.value !== sn) r.value = sn; $('o-' + l.k).textContent = l.f(sn); r.setAttribute('aria-valuetext', l.f(sn)); r.parentNode.style.setProperty('--v', (v - l.min) / (l.max - l.min)); $('lv-' + l.k).classList.toggle('on', !!sn); }
+  charts();
+  for (const [k, , , , d] of M) { $('c-' + k).textContent = pct(k, R.mid[k][q], d); $('d-' + k).textContent = k === 'y' ? 'vs. forecast' : Math.abs(dv(k)) < .05 ? 'as forecast' : sg(dv(k)) + ' pts'; $('m-' + k).setAttribute('aria-pressed', k === S.met); }
+  const m = M.find(x => x[0] === S.met), k = m[0];
+  $('ht').textContent = m[1]; $('hs').textContent = cap(SUB[k]); $('hv').textContent = pct(k, R.mid[k][q], m[4]); $('hb').textContent = k === 'y' ? '0%' : pct(k, BASE[k][q], m[4]);
+  $('big').setAttribute('aria-label', `${m[1]}: ${R.mid[k][q].toFixed(1)} percent in ${qn(q)}, against ${BASE[k][q].toFixed(1)} in the forecast`);
+  $('q').value = q; $('qo').textContent = qn(q); $('q').setAttribute('aria-valuetext', qn(q));
+  const lim = v => Math.max(-.17, Math.min(.17, v)), slip = document.querySelector('h1').style;
+  slip.setProperty('--dx', lim(dv('y') * .045) + 'em'); slip.setProperty('--dy', lim(-dv('pi') * .07) + 'em');
+  $('strip').innerHTML = [['y','GDP'],['u','Jobless'],['pi','Inflation'],['debt','Debt']].map(([k, n]) => `<span>${n}<b>${pct(k, R.mid[k][q], k === 'debt' ? 0 : 1)}</b></span>`).join('');
+}
+function draw() {
+  paint();
+  $('fedrule').checked = S.fed; $('dur').value = S.dur; $('met').value = S.met; $('undo').disabled = !undo.length;
+  const now = L.filter(l => val(l.k)).map(l => l.k + val(l.k)).sort().join();
+  document.querySelectorAll('#presets button').forEach((b, i) => b.setAttribute('aria-pressed', S.dur === PRE[i][2] && Object.entries(PRE[i][1]).map(e => e.join('')).sort().join() === now));
+  const w = (k, up, dn, same) => { const x = dv(k), n = Math.abs(x).toFixed(1); return +n === 0 ? same : `${n} points ${x > 0 ? up : dn}`; };
+  const y = dv('y'), yn = Math.abs(y).toFixed(1);
+  $('say').textContent = !R.parts.length ? 'Nothing is moved yet, so the two inks line up. Pull a lever to change the US economy.'
+   : `By ${qn(S.q)}, the US economy is ${+yn === 0 ? 'about the size forecast' : `${yn}% ${y > 0 ? 'bigger' : 'smaller'} than forecast`}. Unemployment is ${w('u','higher','lower','unchanged')}, inflation is ${w('pi','higher','lower','unchanged')}, and federal debt is ${w('debt','higher','lower','unchanged')} as a share of GDP.${R.floor ? ' The Fed has run out of room: its rate has hit zero.' : ''}`;
+  explain(); split(); table(); save();
+}
+// glide from the levers' old positions to the new ones
+let raf = 0;
+function glide(from) {
+  cancelAnimationFrame(raf);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches || document.hidden) return draw();
+  const to = {...S.v}, t0 = performance.now(), ks = L.map(l => l.k); draw();
+  const tick = n => { const p = Math.min(1, Math.max(0, (n - t0) / 650)), e = 1 - (1 - p) ** 4;
+    if (p === 1) { S.v = to; paint(); return; }
+    const keepV = S.v; S.v = Object.fromEntries(ks.map(k => [k, (from[k] || 0) + ((to[k] || 0) - (from[k] || 0)) * e])); paint(); S.v = keepV; raf = requestAnimationFrame(tick); };
+  raf = requestAnimationFrame(tick);
+}
+function explain() {
+  const l = L.find(x => x.k === S.act), v = val(l.k) || l.ex, r = done(simOne(l.k, mask(v), S.fed, 1));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === S.act));
+  $('howp').textContent = `${l.n}, ${l.f(v)}${val(l.k) ? '' : ' (an example, since this lever is not moved)'}. The figures show this lever’s own effect in ${qn(S.q)}.`;
+  $('steps').innerHTML = l.steps.map(s => `<li><h3>${s.h}</h3><b class="fig">${sg(r[s.m][S.q], 2)}<small>${s.m === 'y' ? '%' : 'pts'}</small></b><p>${s.b}</p></li>`).join('');
+}
+function split() {
+  const k = S.met, q = S.q, rows = R.parts.map(p => [p.l.n, p.r[1][k][q]]);
+  if (R.floor) rows.push(['Fed rate stuck at zero', R.floor[k][q]]);
+  rows.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  let at = 0; const seg = rows.map(([n, v]) => { const s = [n, v, at, at + v]; at += v; return s; });
+  const ends = [0, ...seg.map(s => s[3])], lo = Math.min(...ends), hi = Math.max(...ends), m = Math.max(.1, hi - lo) * .06, X = v => (v - lo + m) / (hi - lo + 2 * m) * 100;
+  $('split').textContent = `in ${qn(q)}`;
+  $('bars').innerHTML = !rows.length ? '<p style="padding:18px 0">Move two or more levers to see how their effects add up or cancel out.</p>' : [...seg, ['Total change', at, 0, at, 1]].map(([n, v, a, b, tot]) => `<div class="${tot ? 'tot' : ''}"><span class="nm">${n}</span><span class="tr"><u style="left:${X(0)}%"></u><i style="left:${X(Math.min(a, b))}%;width:${Math.abs(X(b) - X(a))}%"></i></span><output class="fig">${sg(v, 2)}</output></div>`).join('');
+}
+function table() {
+  $('full').innerHTML = `<thead><tr><th>Quarter</th>${M.map(m => `<th>${m[1]}, %</th>`).join('')}</tr></thead><tbody>${Array.from({length:N}, (_, t) => `<tr><td>${qn(t)}</td>${M.map(m => `<td>${(R.mid[m[0]][t] < -.005 ? '−' : '') + Math.abs(R.mid[m[0]][t]).toFixed(2)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+
+// ---------- evidence and checks
+const lab = (id, heads) => document.querySelectorAll('#' + id + ' tr').forEach(r => [...r.cells].forEach((d, i) => d.dataset.l = heads[i]));
+const A = [
+ ['GDP per $1 of federal purchases, Fed on hold',P.buy,`${c('ramey19')} finds most estimates between 0.6 and 1. ${c('wr')} allow more in a slump.`],
+ ['GDP per $1 of transfers',P.give,`Between middle-income and low-income spending rates in ${c('mpc')}.`],
+ ['GDP lost per $1 of income tax',P.tax,`Weak and central follow ${c('mpc')}. Strong is the low end of the historical studies in ${c('ramey19')}.`],
+ ['GDP per $1 of private spending',P.priv,'My assumption, matched to purchases.'],
+ ['GDP lost (%) per point of borrowing cost, held',P.rate,`Set so a brief one-point rise matches ${c('frbus')}. Strong is set to match ${c('coibion')}.`],
+ ['Points off the 10-year yield per $1tn of Fed buying',P.qe,`${c('bonis')}, scaled to today’s GDP. The range is my judgment.`],
+ ['Price level (%) per point of tariff',P.tarP,`Total effects divided by the tariff increase, from ${c('tarJan')} and ${c('tarJul')}.`],
+ ['GDP lost (%) per point of tariff',P.tarY,`Long-run and 2026 effects in ${c('tarJan')}.`],
+ ['Prices (%) per 10% on oil, first year',P.oilP.map(v => v * 10),`Weak is ${c('oilFed')}. Strong is ${c('oilBos')}, a correlation and not proof of cause.`],
+ ['GDP lost (%) per 10% on oil',P.oilY.map(v => v * 10),`Weak is ${c('oilChi')}. Central sits below ${c('oilFed')} and ${c('oilYale')}, both near 0.08.`],
+ ['Unemployment points per 1% of GDP',P.okun,c('okun')],
+ ['Inflation points per point of unemployment',P.phil,`Central is ${c('hazell')}. The range is my judgment.`],
+ ['10-year yield per point on the Fed rate',['',LONG,''],`Within the wide range in ${c('brooks')}.`],
+ ['10-year yield points per point of debt',['',DEBT_BP,''],c('schafer')],
+ ['Deficit (% of GDP) per 1% on output',['',STAB,''],`Ratio of the effect to the output gap in ${c('stab')}.`]
+];
+const rng = ([a, b, z]) => { const p = a === '' ? 50 : (b - a) / (z - a) * 100, n = v => +v.toFixed(3); return `<span class="rg">${a === '' ? '' : '<s></s>'}<b style="left:${p}%"></b></span><span class="rl"><span>${a === '' ? '' : n(a)}</span><b style="left:${p}%">${n(b)}</b><span>${a === '' ? '' : n(z)}</span></span>`; };
+$('ass').innerHTML = A.map(a => `<tr><td>${a[0]}</td><td>${rng(a[1])}</td><td>${a[2]}</td></tr>`).join('');
+lab('ass', ['Effect','Range','Evidence']);
+{
+ const far = a => a.reduce((m, v) => Math.abs(v) > Math.abs(m) ? v : m, 0), con = (v, n = N) => Array(n).fill(v);
+ const fade = Array.from({length:N}, (_, t) => .85 ** t), f = [0,1,2].map(s => simOne('fed', fade, false, s));
+ const g = simOne('buy', con(1), true, 1), mult = g.y.reduce((a, b) => a + b) / N;
+ const one = simOne('buy', [1, ...con(0, 7)], true, 1, 8).y.reduce((a, b) => a + b);
+ const tr = simOne('tar', con(12.4), false, 1), oil = simOne('oil', con(10), false, 1);
+ let e = 0, D = 0; for (let t = 0; t < 42; t++) { e = (1 - ROLL) * e + ROLL * 1.5; D += (e * 1.05 + .036 * D) / 4; }
+ const T = [
+  ['Fed raises its rate one point, then lets it fade: largest GDP effect',`−0.4% in the Fed’s own model (${c('frbus')}). A drop of less than 0.5% in one classic study (${c('ramey16')})`,`${sg(far(f[1].y))}% (${sg(far(f[0].y))} to ${sg(far(f[2].y))})`],
+  ['The same rate rise: largest unemployment effect',`About +0.5 points (${c('coibion')})`,`${sg(far(f[1].u))} points (${sg(far(f[0].u))} to ${sg(far(f[2].u))})`],
+  ['$1 of lasting federal purchases, Fed responding',`$0.60 to $1 of GDP (${c('ramey19')})`,`$${mult.toFixed(2)}, averaged over five years`],
+  ['$1 of one-off demand near full capacity, Fed responding, after eight quarters',`$0.17 to $0.83 (${c('wr')})`,`$${one.toFixed(2)}`],
+  ['All interest rates 1.5 points higher through 2036: federal debt',`+12.9 points of GDP (${c('rates')})`,`${sg(D)} points`],
+  ['Tariffs up 12.4 points: price level',`+0.9% to +1.0% (${c('tarJan')})`,`${sg(Math.max(...tr.price))}%`],
+  ['The same tariffs: unemployment',`+0.6 to +0.7 points (${c('tarJan')})`,`${sg(far(tr.u))} points, well short`],
+  ['Oil up 10%: first-year prices and lowest GDP',`+0.15% and −0.08% (${c('oilFed')})`,`${sg(oil.price[3], 2)}% and ${sg(far(oil.y), 2)}%`]
+ ];
+ $('chk').innerHTML = T.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('');
+ lab('chk', ['Test','Published','This model']);
+}
+
+// ---------- events
+let grab = false;
+for (const l of L) {
+  const r = $('r-' + l.k);
+  r.addEventListener('input', () => { cancelAnimationFrame(raf); if (!grab) { keep(); grab = true; } S.v[l.k] = +r.value; S.act = l.k; draw(); });
+  r.addEventListener('change', () => { grab = false; });
+}
+$('presets').addEventListener('click', e => { const p = PRE[e.target.dataset?.p]; if (!p) return; const old = S.v; keep(); S.v = {...p[1]}; S.dur = p[2]; S.q = p[3] ?? 7; S.act = Object.keys(p[1])[0]; glide(old); });
+$('tabs').addEventListener('click', e => { if (e.target.dataset.t) { S.act = e.target.dataset.t; explain(); save(); } });
+$('fedrule').addEventListener('change', e => { cancelAnimationFrame(raf); keep(); S.fed = e.target.checked; draw(); });
+$('dur').addEventListener('change', e => { cancelAnimationFrame(raf); keep(); S.dur = +e.target.value; draw(); });
+$('q').addEventListener('input', e => { cancelAnimationFrame(raf); S.q = +e.target.value; draw(); });
+$('met').addEventListener('change', e => { S.met = e.target.value; draw(); });
+$('charts').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { S.met = b.dataset.m; draw(); } });
+$('undo').addEventListener('click', () => { if (undo.length) { const old = S.v, q = S.q; S = JSON.parse(undo.pop()); S.q = q; glide(old); } });
+$('reset').addEventListener('click', () => { const old = S.v; keep(); S.v = {}; S.dur = 20; glide(old); });
+for (const ev of ['pointermove', 'pointerdown']) $('big').addEventListener(ev, e => {
+  if (ev === 'pointermove' && e.pointerType === 'mouse' && !e.buttons) return;
+  const b = e.currentTarget.getBoundingClientRect(), t = Math.round((e.clientX - b.left - PAD.l) / (b.width - PAD.l - PAD.r) * (N - 1));
+  const n = Math.max(0, Math.min(N - 1, t)); if (n !== S.q) { cancelAnimationFrame(raf); S.q = n; draw(); }
+});
+const start = d => { const back = d?.S; if (back) { S = d.S; undo = d.undo || []; draw(); } else glide({}); let w0 = 0; const ro = new ResizeObserver(() => { const w = $('charts').clientWidth; if (w !== w0) { w0 = w; charts(); } }); ro.observe($('charts')); };
+if (hot?.ready) hot.ready(start); else start(hot?.data);
+}
+</script></body></html>
