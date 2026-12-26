@@ -1,0 +1,2 @@
+# The oracle is pinned by SHA-256 (test/oracle/harness.test.ts): never convert its line endings.
+legacy/** -text

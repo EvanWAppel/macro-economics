@@ -15,8 +15,8 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 ## G1 · Scaffold
 - [x] T-S01 pnpm + Vite + strict TS + Vitest (jsdom) + Biome; scripts `dev build test lint typecheck check`
 - [x] T-S02 prek hooks: Biome, tsc, Vitest
-- [~] T-S03 GitHub Actions CI (lint, typecheck, test, build); make `check` a required status on `main` (added once CI is green on PR #2)
-- [x] T-S04 `project.toml` `[commands]` to pnpm; `.gitignore` Python entries out, Node in
+- [x] T-S03 GitHub Actions CI (lint, typecheck, test, build); `check` required on `main` (2026-12-26, after CI went green on PR #2)
+- [x] T-S04 `project.toml` `[commands]` to pnpm (done in G0); `.gitignore` Python entries out, Node in
 - [x] T-S05 Pin Node (`.node-version`, `engines`) and pnpm (`packageManager`); Vite `assetsInlineLimit: 0`
 
 ## G2 · Oracle
