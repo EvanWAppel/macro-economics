@@ -66,3 +66,8 @@ The durable *why*. One entry per decision with a **real trade-off** — what was
 **Chose:** `@fontsource-variable/archivo` (SIL OFL 1.1), whose `wdth` files carry both axes (width 62–125%, weight 100–900). `src/fonts.css` declares its latin and latin-ext files as `font-family: Archivo`, the name legacy's sheet uses, so `src/styles.css` stays byte for byte legacy's.
 **Rejected:** importing fontsource's own CSS (it names the family "Archivo Variable", which would mean editing legacy's `font` rules in seven places and the SVG text rule); hand-downloading woff2 files from Google (no package version to pin or update).
 **Why:** keeps the parity test exact and the font pinned in the lockfile. Cost: two subsets only (latin, latin-ext; about 177 KB); Vietnamese and other scripts fall back to Helvetica Neue or Arial, as they would have outside Google's subsets anyway. The weight axis now reaches 100, below legacy's requested 400, which changes nothing because the sheet never asks for less than 400.
+
+## D-014 · 2026-12-26 · Wrangler builds the site before deploying *(drafted — awaiting Evan's confirmation)*
+**Chose:** `build.command = "pnpm build"` in `wrangler.jsonc`, so `wrangler deploy` builds `dist/` itself.
+**Rejected:** relying only on the Workers Builds dashboard's build command.
+**Why:** superfund's Workers Builds ran `npx wrangler deploy` straight after install and failed with no `dist/` (its D-013). With the build in config, the deploy works whatever the dashboard says, and a manual `wrangler deploy` stays one command. Cost: if the dashboard's build command is also set, the site builds twice, adding a few seconds.

@@ -60,7 +60,7 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 - [x] T-P07 Fold in the PR #6 review: runtime CSP guard intercepts every `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`setAttribute` write across all 58 scenarios (mutation-checked against legacy); og.png's fallback font stated honestly; meta description trimmed to 136 characters
 
 ## G6 · Deploy
-- [ ] T-L01 `wrangler.jsonc`: assets `./dist`, no script, `workers_dev` and `preview_urls` off (D-007); wrangler pinned; deploy test; `wrangler dev` curl check of headers on `/`, `/assets/*`, `og.png` and the 404
+- [x] T-L01 `wrangler.jsonc`: assets `./dist`, no script, `workers_dev` and `preview_urls` off (D-007), `build.command` (D-014); wrangler pinned; deploy test; `wrangler dev` curl check of headers on `/`, `/assets/*`, `og.png`, `theme.js`, `favicon.svg` and the 404 (2026-12-26, all present)
 - [ ] T-L02 Evan merges the group PRs, connects the repo in Workers Builds and attaches `macro-economics.evanappel.me` (BLOCKED.md)
 - [ ] T-L03 Evan checks the live domain by eye on a phone and a desktop
 - [ ] T-L04 curl smoke test of the live domain: headers, HTTP→HTTPS, injected beacon, `*.workers.dev` closed
