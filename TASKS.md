@@ -13,11 +13,11 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 - [x] T-R05 Fold in the PR #1 review: STATIC_STYLES drop list (D-010), UI-block exposer and `run()` lockstep (D-011), `cancelAnimationFrame` and chart-height stubs, custom-property self-test, quantized page goldens, theme toggle (D-012), dist smoke test
 
 ## G1 · Scaffold
-- [ ] T-S01 pnpm + Vite + strict TS + Vitest (jsdom) + Biome; scripts `dev build test lint typecheck check`
-- [ ] T-S02 prek hooks: Biome, tsc, Vitest
-- [ ] T-S03 GitHub Actions CI (lint, typecheck, test, build); make `check` a required status on `main`
-- [ ] T-S04 `project.toml` `[commands]` to pnpm; `.gitignore` Python entries out, Node in
-- [ ] T-S05 Pin Node (`.node-version`, `engines`) and pnpm (`packageManager`); Vite `assetsInlineLimit: 0`
+- [x] T-S01 pnpm + Vite + strict TS + Vitest (jsdom) + Biome; scripts `dev build test lint typecheck check`
+- [x] T-S02 prek hooks: Biome, tsc, Vitest
+- [~] T-S03 GitHub Actions CI (lint, typecheck, test, build); make `check` a required status on `main` (added once CI is green on PR #2)
+- [x] T-S04 `project.toml` `[commands]` to pnpm; `.gitignore` Python entries out, Node in
+- [x] T-S05 Pin Node (`.node-version`, `engines`) and pnpm (`packageManager`); Vite `assetsInlineLimit: 0`
 
 ## G2 · Oracle
 - [ ] T-O01 Model harness: extract the first `<script>` block, evaluate in `node:vm` with the export shim; test pins the file's SHA-256 and its two script blocks
