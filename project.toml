@@ -11,10 +11,10 @@ on_site = false
 verified = true
 
 [deploy]
-host = "none"
-services = []
-domain = ""
-origin_urls_closed = "n/a"
+host = "self"                      # Cloudflare Workers static assets via Workers Builds (D-007); enum has no cloudflare value, as traffic-jam
+services = ["macro-economics"]     # Worker name; custom domain attached in the dashboard (D-007)
+domain = "macro-economics.evanappel.me"
+origin_urls_closed = "unknown"     # workers_dev/preview_urls off in config; curl-verify after launch (T-L04)
 
 [auth]
 scheme = "none"
@@ -41,6 +41,6 @@ done = []
 description = "US economy levers: eight faders (Fed rate, Fed bonds, purchases, transfers, income taxes, tariffs, oil, spending mood) drive a small quarterly model of nine linked measures over five years against CBO's forecast, drawn as a two-ink print poster with cited sources"
 
 [commands]
-setup = "uv sync"
-test = "uv run pytest -q"
-lint = "uv run ruff check ."
+setup = "pnpm install"
+test = "pnpm test"
+lint = "pnpm lint"
