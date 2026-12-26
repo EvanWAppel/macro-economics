@@ -1,2 +1,6 @@
-// Entry point. G4 replaces this with the ported page boot.
-console.debug("macro-economics: boot");
+import "./styles.css";
+import { boot } from "./ui/app";
+import { initTheme } from "./ui/theme";
+
+initTheme();
+boot();

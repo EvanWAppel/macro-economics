@@ -20,7 +20,15 @@ export const STATIC_STYLES = [
 ] as const;
 
 /** Classes the port adds in place of STATIC_STYLES, left out of the class comparison (D-010). */
-export const REPLACEMENT_CLASSES: readonly string[] = [];
+export const REPLACEMENT_CLASSES: readonly string[] = [
+  "y0",
+  "y1",
+  "y2",
+  "y3",
+  "y4",
+  "flush",
+  "empty",
+];
 
 /** New markup the port adds that legacy lacks, excluded by id (the theme toggle, D-012). */
 export const EXCLUDED_IDS: readonly string[] = ["theme"];
@@ -94,7 +102,10 @@ export function project(node: globalThis.Node): Node | null {
   if (p) out.p = p;
   for (const ch of el.childNodes) {
     const x = project(ch);
-    if (x !== null) out.c.push(x);
+    // Whitespace between <body>'s block children depends only on where each page puts its
+    // scripts, and renders as nothing.
+    if (x === null || (tag === "body" && typeof x === "string" && !x.trim())) continue;
+    out.c.push(x);
   }
   return out;
 }

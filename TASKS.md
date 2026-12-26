@@ -40,13 +40,14 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 - [x] T-M05 Fold in the PR #4 review: export `done` for the explainer; document `parts[].k` vs legacy's `p.l` (a Fed-off floor can't occur: with the rule off the funds rate is the baseline plus a cut of at most 3)
 
 ## G4 · UI (test-first, against goldens)
-- [ ] T-U01 `src/styles.css` ported verbatim plus classes for the static inline styles (D-008); `index.html` shell
-- [ ] T-U02 `src/content/` (SRC, L, PRE, A, T) and `src/format.ts`; lockstep `sg`/`pct`/`nice`/`qn` against legacy on a grid of values (PR #3 review)
-- [ ] T-U03 Chart SVG (`chart`, `nice`, `PAD`), mini charts, big chart and strip
-- [ ] T-U04 paint/draw, say-line, presets' pressed state, explainer, waterfall, quarter table, assumptions and checks tables
-- [ ] T-U05 Events, glide, undo/reset, pointer scrub, resize observer, boot without `claude.hot`
-- [ ] T-U06 Page golden test: TS page reproduces every snapshot; CSS-parity test (legacy sheet + replacement classes, D-010)
-- [ ] T-U07 Theme toggle (D-012): Auto / Light / Dark in the footer, `macro-theme` in `localStorage`, blocking `/theme.js` in `<head>`; unit tests for each mode, stored value, blocked storage, pressed state
+- [x] T-U01 `src/styles.css` ported verbatim plus classes for the static inline styles (D-008); `index.html` shell
+- [x] T-U02 `src/content/` (SRC, L, PRE, A, T) and `src/format.ts`; lockstep `sg`/`pct`/`nice`/`qn` against legacy on a grid of values (PR #3 review)
+- [x] T-U03 Chart SVG (`chart`, `nice`, `PAD`), mini charts, big chart and strip
+- [x] T-U04 paint/draw, say-line, presets' pressed state, explainer, waterfall, quarter table, assumptions and checks tables
+- [x] T-U05 Events, glide, undo/reset, pointer scrub, resize observer, boot without `claude.hot`
+- [x] T-U06 Page golden test: TS page reproduces every snapshot; CSS-parity test (legacy sheet + replacement classes, D-010)
+- [x] T-U07 Theme toggle (D-012): Auto / Light / Dark in the footer, `macro-theme` in `localStorage`, blocking `/theme.js` in `<head>`; unit tests for each mode, stored value, blocked storage, pressed state
+- [x] T-U08 Harness fixes found by the port: `tsPage` inlines with replacer functions (a replacement *string* turned the bundle's `$$` into `$`, latent in traffic-jam too); `<body>`-level whitespace dropped from snapshots
 
 ## G5 · Launch polish
 - [ ] T-P01 Self-host Archivo variable with both `wdth` and `wght` axes (check that `@fontsource-variable/archivo` ships the `wdth` axis; fall back to a self-hosted woff2 if not)
