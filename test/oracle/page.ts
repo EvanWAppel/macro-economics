@@ -16,6 +16,9 @@ export interface BootOptions {
 
 export const BIG_H = 250;
 export const MINI_H = 44;
+/** `#big`'s page offset: nonzero, so a port that forgets `- left` in the pointer scrub fails. */
+export const BIG_LEFT = 37;
+export const BIG_TOP = 23;
 
 /** Chart sizes the stubbed layout reports. The minis sit three to a row in the grid. */
 export function layout(width: number) {
@@ -28,6 +31,10 @@ export interface Page {
   document: Document;
   /** Run every queued animation frame, `ms` apart, until the queue is empty. */
   flushFrames(ms?: number, limit?: number): number;
+  /** Run up to `count` animation frames, `ms` apart; returns how many ran. */
+  stepFrames(count: number, ms?: number): number;
+  /** Frames waiting to run. */
+  pending(): number;
   /** Change the mini-chart grid's width and fire the ResizeObserver callbacks. */
   resize(width: number): void;
   /** Uncaught errors from page scripts. A scenario fails if any appear. */
@@ -106,13 +113,15 @@ export function boot(html: string, opts: BootOptions = {}): Page {
       proto.getBoundingClientRect = function (this: Element) {
         const [w0, h0] = size(this);
         if (!w0) return rect.call(this);
+        const x = this.id === "big" ? BIG_LEFT : 0,
+          y = this.id === "big" ? BIG_TOP : 0;
         return {
-          x: 0,
-          y: 0,
-          left: 0,
-          top: 0,
-          right: w0,
-          bottom: h0,
+          x,
+          y,
+          left: x,
+          top: y,
+          right: x + w0,
+          bottom: y + h0,
           width: w0,
           height: h0,
           toJSON() {},
@@ -136,6 +145,17 @@ export function boot(html: string, opts: BootOptions = {}): Page {
       }
       return n;
     },
+    stepFrames(count, ms = 16) {
+      let n = 0;
+      while (frames.length && n < count) {
+        n++;
+        state.now += ms;
+        const batch = frames.splice(0);
+        for (const f of batch) f.cb(state.now);
+      }
+      return n;
+    },
+    pending: () => frames.length,
     resize(width) {
       state.width = width;
       for (const o of observers) o.cb();

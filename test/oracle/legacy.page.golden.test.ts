@@ -19,6 +19,8 @@ describe("legacy page matches its goldens", () => {
     for (const t of sc.expectText ?? []) expect(trace.text).toContain(t);
     const snaps = trace.snaps.map((n) => quantizeText(JSON.stringify(n)));
     const golden = {
+      frames: trace.frames,
+      pending: trace.pending,
       hashes: snaps.map(sha),
       ...(FULL.has(id) ? { final: JSON.parse(snaps.at(-1) ?? "null") } : {}),
     };

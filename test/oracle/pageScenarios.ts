@@ -15,7 +15,8 @@ export type Op =
       pointerType?: string;
       buttons?: number;
     }
-  | { op: "frames" }
+  /** Run `count` frames (all of them if omitted); the trace records how many ran. */
+  | { op: "frames"; count?: number }
   | { op: "resize"; width: number };
 
 export interface PageScenario {
@@ -26,7 +27,8 @@ export interface PageScenario {
   expectText?: string[];
 }
 
-export function apply(page: Page, op: Op): void {
+/** Apply one op. Returns the number of animation frames it ran (0 for all but `frames`). */
+export function apply(page: Page, op: Op): number {
   const { document: d, window: w } = page;
   const get = <T extends Element>(sel: string): T => {
     const el = d.querySelector<T>(sel);
@@ -43,28 +45,28 @@ export function apply(page: Page, op: Op): void {
         fire(r, "input");
       }
       fire(r, "change");
-      return;
+      return 0;
     }
     case "click":
       get<HTMLElement>(op.sel).dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
-      return;
+      return 0;
     case "check": {
       const c = get<HTMLInputElement>(`#${op.id}`);
       c.checked = op.checked;
       fire(c, "change");
-      return;
+      return 0;
     }
     case "select": {
       const s = get<HTMLSelectElement>(`#${op.id}`);
       s.value = op.value;
       fire(s, "change");
-      return;
+      return 0;
     }
     case "scrub": {
       const q = get<HTMLInputElement>("#q");
       q.value = String(op.value);
       fire(q, "input");
-      return;
+      return 0;
     }
     case "pointer":
       get("#big").dispatchEvent(
@@ -75,13 +77,12 @@ export function apply(page: Page, op: Op): void {
           buttons: op.buttons ?? 1,
         }),
       );
-      return;
+      return 0;
     case "frames":
-      page.flushFrames();
-      return;
+      return op.count === undefined ? page.flushFrames() : page.stepFrames(op.count);
     case "resize":
       page.resize(op.width);
-      return;
+      return 0;
   }
 }
 
@@ -133,13 +134,19 @@ export function pageScenarios(): PageScenario[] {
         { op: "pointer", type: "pointermove", x: 120 },
         { op: "pointer", type: "pointermove", x: 700, pointerType: "mouse", buttons: 0 },
         { op: "pointer", type: "pointermove", x: 9999, pointerType: "mouse", buttons: 1 },
+        // left of the plot (BIG_LEFT + 10 < BIG_LEFT + PAD.l): clamps to the first quarter
+        { op: "pointer", type: "pointerdown", x: 47 },
       ],
     },
     ...MEASURES.map((m) => ({ id: `mini-${m}`, ops: [{ op: "click", sel: `#m-${m}` }] as Op[] })),
     ...MEASURES.map((m) => ({
       id: `split-${m}`,
       ops: [
+        // several levers, so the waterfall sorts and stacks rows of both signs
         { op: "slide", key: "oil", values: [60] },
+        { op: "slide", key: "tar", values: [10] },
+        { op: "slide", key: "buy", values: [-1] },
+        { op: "slide", key: "give", values: [1] },
         { op: "select", id: "met", value: m },
       ] as Op[],
     })),
@@ -151,6 +158,7 @@ export function pageScenarios(): PageScenario[] {
       id: "tab-moved",
       ops: [
         { op: "slide", key: "tar", values: [12] },
+        { op: "click", sel: '#tabs [data-t="oil"]' },
         { op: "click", sel: '#tabs [data-t="tar"]' },
       ],
     },
@@ -179,13 +187,45 @@ export function pageScenarios(): PageScenario[] {
     {
       id: "glide",
       boot: { reducedMotion: false },
+      // Snapshots mid-glide (frames 1, 10, 20, then the rest), so easing, duration and the
+      // interpolation from the old settings are all checked, not just the end state.
       ops: [
+        { op: "frames", count: 1 },
+        { op: "frames", count: 9 },
+        { op: "frames", count: 10 },
         { op: "frames" },
         { op: "click", sel: '#presets [data-p="3"]' },
+        { op: "frames", count: 1 },
+        { op: "frames", count: 15 },
         { op: "frames" },
         { op: "click", sel: "#reset" },
+        { op: "frames", count: 5 },
         { op: "frames" },
       ],
+    },
+    {
+      id: "glide-undo",
+      boot: { reducedMotion: false },
+      ops: [
+        { op: "frames" },
+        { op: "slide", key: "oil", values: [40, 80] },
+        { op: "click", sel: "#undo" },
+        { op: "frames", count: 3 },
+        { op: "frames", count: 12 },
+        { op: "frames" },
+      ],
+    },
+    {
+      // Motion allowed but the tab hidden: legacy draws at once and queues no frames.
+      id: "glide-hidden",
+      boot: { reducedMotion: false, hidden: true },
+      ops: [{ op: "frames" }, { op: "click", sel: '#presets [data-p="2"]' }, { op: "frames" }],
+    },
+    {
+      // Visible tab but reduced motion: likewise no frames.
+      id: "glide-reduced-visible",
+      boot: { reducedMotion: true, hidden: false },
+      ops: [{ op: "frames" }, { op: "click", sel: '#presets [data-p="2"]' }, { op: "frames" }],
     },
     {
       id: "glide-interrupted",
@@ -193,6 +233,7 @@ export function pageScenarios(): PageScenario[] {
       ops: [
         { op: "frames" },
         { op: "click", sel: '#presets [data-p="1"]' },
+        { op: "frames", count: 4 },
         { op: "slide", key: "fed", values: [1] },
         { op: "frames" },
       ],

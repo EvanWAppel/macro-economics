@@ -11,6 +11,9 @@ export interface PageTrace {
   id: string;
   /** One snapshot after boot, then one after each op. */
   snaps: Node[];
+  /** Animation frames each op ran, and frames still queued at the end. */
+  frames: number[];
+  pending: number;
   text: string;
 }
 
@@ -18,13 +21,15 @@ export interface PageTrace {
 export function playPage(html: string, sc: PageScenario): PageTrace {
   const page = boot(html, sc.boot);
   const snaps: Node[] = [snapshot(page.document)];
+  const frames: number[] = [];
   for (const op of sc.ops) {
-    apply(page, op);
+    frames.push(apply(page, op));
     snaps.push(snapshot(page.document));
   }
+  const pending = page.pending();
   if (page.errors.length)
     throw new Error(`${sc.id}: page errors: ${page.errors.map(String).join("; ")}`);
   const text = textOf(snaps.at(-1) ?? "");
   page.window.close();
-  return { id: sc.id, snaps, text };
+  return { id: sc.id, snaps, frames, pending, text };
 }

@@ -29,6 +29,7 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 - [x] T-O06 Record goldens; legacy harness tests assert legacy matches its own goldens
 
 - [x] T-O07 Scenario text comes from the snapshot, not `body.textContent` (which includes the inline scripts' source, so text checks passed vacuously); zero floor reached with Fed −3, spending mood −4, purchases −2
+- [x] T-O08 Fold in the PR #3 review: mid-glide snapshots and frame counts, Undo glide, reduced motion and hidden tab decoupled, nonzero `#big` offset and an off-left pointer, `tab-moved` really switches tabs, multi-lever split scenarios, jsdom's 6-digit style precision noted
 
 ## G3 · Model (test-first, against goldens)
 - [ ] T-M01 `src/model/`: `P`, constants, `simOne` typed, float-operation order preserved
@@ -38,7 +39,7 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 
 ## G4 · UI (test-first, against goldens)
 - [ ] T-U01 `src/styles.css` ported verbatim plus classes for the static inline styles (D-008); `index.html` shell
-- [ ] T-U02 `src/content/` (SRC, L, PRE, A, T) and `src/format.ts`
+- [ ] T-U02 `src/content/` (SRC, L, PRE, A, T) and `src/format.ts`; lockstep `sg`/`pct`/`nice`/`qn` against legacy on a grid of values (PR #3 review)
 - [ ] T-U03 Chart SVG (`chart`, `nice`, `PAD`), mini charts, big chart and strip
 - [ ] T-U04 paint/draw, say-line, presets' pressed state, explainer, waterfall, quarter table, assumptions and checks tables
 - [ ] T-U05 Events, glide, undo/reset, pointer scrub, resize observer, boot without `claude.hot`
