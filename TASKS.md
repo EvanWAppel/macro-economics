@@ -32,10 +32,10 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 - [x] T-O08 Fold in the PR #3 review: mid-glide snapshots and frame counts, Undo glide, reduced motion and hidden tab decoupled, nonzero `#big` offset and an off-left pointer, `tab-moved` really switches tabs, multi-lever split scenarios, jsdom's 6-digit style precision noted
 
 ## G3 · Model (test-first, against goldens)
-- [ ] T-M01 `src/model/`: `P`, constants, `simOne` typed, float-operation order preserved
-- [ ] T-M02 Baseline (`yrs`, `BASE`), measures (`M`, `SUB`), `run()` with zero floor and band
-- [ ] T-M03 Model golden test: TS `simOne` matches every recorded run exactly; TS `run()` matches legacy `run()` unrounded in lockstep (D-011)
-- [ ] T-M04 Unit tests: zero lever is all zeros, Fed rule off leaves `ff` at the lever, floor keeps `ff ≥ 0`, band brackets the central line, the checks table values
+- [x] T-M01 `src/model/`: `P`, constants, `simOne` typed, float-operation order preserved
+- [x] T-M02 Baseline (`yrs`, `BASE`), measures (`M`, `SUB`), `run()` with zero floor and band
+- [x] T-M03 Model golden test: TS `simOne` matches every recorded run exactly; TS `run()` matches legacy `run()` unrounded in lockstep (D-011)
+- [x] T-M04 Unit tests: zero lever is all zeros, Fed rule off leaves `ff` at the lever, floor keeps `ff ≥ 0`, band brackets the central line, lever order, `dur`, strengths ordered (the checks table values move to T-U04, since `T` is built in the UI block)
 
 ## G4 · UI (test-first, against goldens)
 - [ ] T-U01 `src/styles.css` ported verbatim plus classes for the static inline styles (D-008); `index.html` shell
