@@ -1,0 +1,46 @@
+# Written by `sys new` on creation. Format: ~/Documents/_system/docs/project-toml.md
+
+[project]
+name = "macro-economics"
+group = "portfolio/interactive"
+kind = "site"
+status = "active"
+repo = "EvanWAppel/macro-economics"
+visibility = "public"
+on_site = false
+verified = true
+
+[deploy]
+host = "none"
+services = []
+domain = ""
+origin_urls_closed = "n/a"
+
+[auth]
+scheme = "none"
+access_list = "n/a"
+target = "none"
+
+[data]
+db = "none"
+
+[demo]
+status = "none"
+url = ""
+path = ""
+
+[keys]
+paid = []
+isolated = "n/a"
+spend_cap = "n/a"
+
+[platform]
+done = []
+
+[meta]
+description = "US economy levers: eight faders (Fed rate, Fed bonds, purchases, transfers, income taxes, tariffs, oil, spending mood) drive a small quarterly model of nine linked measures over five years against CBO's forecast, drawn as a two-ink print poster with cited sources"
+
+[commands]
+setup = "uv sync"
+test = "uv run pytest -q"
+lint = "uv run ruff check ."
