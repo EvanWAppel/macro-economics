@@ -48,6 +48,7 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 - [x] T-U06 Page golden test: TS page reproduces every snapshot; CSS-parity test (legacy sheet + replacement classes, D-010)
 - [x] T-U07 Theme toggle (D-012): Auto / Light / Dark in the footer, `macro-theme` in `localStorage`, blocking `/theme.js` in `<head>`; unit tests for each mode, stored value, blocked storage, pressed state
 - [x] T-U08 Harness fixes found by the port: `tsPage` inlines with replacer functions (a replacement *string* turned the bundle's `$$` into `$`, latent in traffic-jam too); `<body>`-level whitespace dropped from snapshots
+- [x] T-U09 Fold in the PR #5 review: each static style is paired with its replacement class per element (`STATIC_STYLE_CLASS`), so a class on the wrong element fails; mutation-checked
 
 ## G5 · Launch polish
 - [ ] T-P01 Self-host Archivo variable with both `wdth` and `wght` axes (check that `@fontsource-variable/archivo` ships the `wdth` axis; fall back to a self-hosted woff2 if not)

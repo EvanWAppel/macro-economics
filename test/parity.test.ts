@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { root } from "./helpers/paths";
 import { tsPageHtml } from "./helpers/tsPage";
 import { legacyHtml } from "./oracle/legacySource";
-import { REPLACEMENT_CLASSES, STATIC_STYLES } from "./oracle/snapshot";
+import { STATIC_STYLE_CLASS, STATIC_STYLES } from "./oracle/snapshot";
 
 const legacyCss = (() => {
   const h = legacyHtml();
@@ -28,10 +28,9 @@ describe("stylesheet parity (D-010)", () => {
       body: (m[2] ?? "").trim(),
     }));
     for (const st of STATIC_STYLES) {
-      const r = rules.find((x) => x.body === st);
-      expect(r, st).toBeDefined();
-      const cls = r?.sel.match(/\.([\w-]+)\s*$/)?.[1];
-      expect(REPLACEMENT_CLASSES).toContain(cls);
+      const cls = STATIC_STYLE_CLASS[st];
+      const r = rules.find((x) => x.body === st && new RegExp(`\\.${cls}$`).test(x.sel));
+      expect(r, `${st} -> .${cls}`).toBeDefined();
     }
   });
 

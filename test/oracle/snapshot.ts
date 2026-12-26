@@ -5,30 +5,27 @@
  */
 
 /**
- * Legacy's fixed inline styles, matched against the whole raw attribute and dropped (D-010).
- * The port moves them into classes; a CSS-parity test guards the rules instead. The harness
- * test pins this list to the oracle.
+ * Legacy's fixed inline styles, each paired with the class the port uses in its place (D-010).
+ * A legacy element carrying one of these exact style attributes is snapshotted as if it had the
+ * paired class instead, so both pages must put the right class on the same element. The
+ * harness test pins the keys to the oracle; the CSS-parity test checks each class carries the
+ * same declaration.
  */
-export const STATIC_STYLES = [
-  "left:0.0%",
-  "left:21.1%",
-  "left:42.1%",
-  "left:63.2%",
-  "left:84.2%",
-  "padding-top:0",
-  "padding:18px 0",
-] as const;
-
-/** Classes the port adds in place of STATIC_STYLES, left out of the class comparison (D-010). */
-export const REPLACEMENT_CLASSES: readonly string[] = [
-  "y0",
-  "y1",
-  "y2",
-  "y3",
-  "y4",
-  "flush",
-  "empty",
-];
+export const STATIC_STYLE_CLASS = {
+  "left:0.0%": "y0",
+  "left:21.1%": "y1",
+  "left:42.1%": "y2",
+  "left:63.2%": "y3",
+  "left:84.2%": "y4",
+  "padding-top:0": "flush",
+  "padding:18px 0": "empty",
+} as const;
+export type StaticStyle = keyof typeof STATIC_STYLE_CLASS;
+export const STATIC_STYLES = Object.keys(STATIC_STYLE_CLASS) as StaticStyle[];
+const staticClass = (raw: string | null) =>
+  raw !== null && Object.hasOwn(STATIC_STYLE_CLASS, raw)
+    ? STATIC_STYLE_CLASS[raw as StaticStyle]
+    : undefined;
 
 /** New markup the port adds that legacy lacks, excluded by id (the theme toggle, D-012). */
 export const EXCLUDED_IDS: readonly string[] = ["theme"];
@@ -45,7 +42,7 @@ export type Node =
 
 function styleMap(el: Element): Record<string, string> | undefined {
   const raw = el.getAttribute("style");
-  if (raw === null || (STATIC_STYLES as readonly string[]).includes(raw)) return undefined;
+  if (raw === null || staticClass(raw)) return undefined;
   const st = (el as HTMLElement).style;
   const names: string[] = [];
   for (let i = 0; i < st.length; i++) names.push(st.item(i));
@@ -57,16 +54,14 @@ function attrs(el: Element): Record<string, string> {
   const out: [string, string][] = [];
   for (const { name, value } of [...el.attributes]) {
     if (name === "style") continue;
-    if (name === "class") {
-      const cls = value
-        .split(/\s+/)
-        .filter((c) => c && !REPLACEMENT_CLASSES.includes(c))
-        .join(" ");
-      if (cls) out.push([name, cls]);
-      continue;
-    }
+    if (name === "class") continue;
     out.push([name, value]);
   }
+  // Class tokens sorted, with a legacy static style standing in as its paired class.
+  const cls = (el.getAttribute("class") ?? "").split(/\s+/).filter(Boolean);
+  const extra = staticClass(el.getAttribute("style"));
+  if (extra) cls.push(extra);
+  if (cls.length) out.push(["class", [...new Set(cls)].sort().join(" ")]);
   out.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return Object.fromEntries(out);
 }
