@@ -51,12 +51,12 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 - [x] T-U09 Fold in the PR #5 review: each static style is paired with its replacement class per element (`STATIC_STYLE_CLASS`), so a class on the wrong element fails; mutation-checked
 
 ## G5 · Launch polish
-- [ ] T-P01 Self-host Archivo variable with both `wdth` and `wght` axes (check that `@fontsource-variable/archivo` ships the `wdth` axis; fall back to a self-hosted woff2 if not)
-- [ ] T-P02 Meta description, OG/Twitter meta, favicon; `og:image` from a hand-written SVG via `@resvg/resvg-js`
-- [ ] T-P03 `public/_headers`: strict CSP (self + `static.cloudflareinsights.com` script, `connect-src 'self'`), HSTS, nosniff, referrer, permissions, COOP, `frame-ancestors 'none'`; immutable `/assets/*`
-- [ ] T-P04 CSP guard test over `dist/` and every rendered scenario
-- [ ] T-P05 Shipped-page smoke test: boot `dist/index.html` (module script + `theme.js`) in jsdom and check the boot scenario renders
-- [ ] T-P06 Font decision: confirm `@fontsource-variable/archivo` ships the `wdth` axis, else self-host the woff2; log it
+- [x] T-P01 Self-host Archivo variable with both `wdth` and `wght` axes (check that `@fontsource-variable/archivo` ships the `wdth` axis; fall back to a self-hosted woff2 if not)
+- [x] T-P02 Meta description, OG/Twitter meta, favicon; `og:image` from a hand-written SVG via `@resvg/resvg-js`
+- [x] T-P03 `public/_headers`: strict CSP (self + `static.cloudflareinsights.com` script, `connect-src 'self'`), HSTS, nosniff, referrer, permissions, COOP, `frame-ancestors 'none'`; immutable `/assets/*`
+- [x] T-P04 CSP guard test over `dist/` and every rendered scenario
+- [x] T-P05 Shipped-page smoke test: boot `dist/index.html` (module script + `theme.js`) in jsdom and check the boot scenario renders
+- [x] T-P06 Font decision: confirm `@fontsource-variable/archivo` ships the `wdth` axis, else self-host the woff2; log it
 
 ## G6 · Deploy
 - [ ] T-L01 `wrangler.jsonc`: assets `./dist`, no script, `workers_dev` and `preview_urls` off (D-007); wrangler pinned; deploy test; `wrangler dev` curl check of headers on `/`, `/assets/*`, `og.png` and the 404
