@@ -57,6 +57,7 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 - [x] T-P04 CSP guard test over `dist/` and every rendered scenario
 - [x] T-P05 Shipped-page smoke test: boot `dist/index.html` (module script + `theme.js`) in jsdom and check the boot scenario renders
 - [x] T-P06 Font decision: confirm `@fontsource-variable/archivo` ships the `wdth` axis, else self-host the woff2; log it
+- [x] T-P07 Fold in the PR #6 review: runtime CSP guard intercepts every `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`setAttribute` write across all 58 scenarios (mutation-checked against legacy); og.png's fallback font stated honestly; meta description trimmed to 136 characters
 
 ## G6 · Deploy
 - [ ] T-L01 `wrangler.jsonc`: assets `./dist`, no script, `workers_dev` and `preview_urls` off (D-007); wrangler pinned; deploy test; `wrangler dev` curl check of headers on `/`, `/assets/*`, `og.png` and the 404

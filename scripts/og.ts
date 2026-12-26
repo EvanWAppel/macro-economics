@@ -1,5 +1,8 @@
 // Renders public/og.png (1200×630) from a hand-written SVG in the page's two-ink style:
 // blue plate under a red plate, overprinted. Run: node scripts/og.ts
+// resvg can't read woff2 and no Archivo TTF is installed, so it renders with the first system
+// fallback in `font` (Helvetica Neue on macOS), as traffic-jam's card does. Regenerating it on
+// another machine may pick a different fallback.
 import { writeFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
 
