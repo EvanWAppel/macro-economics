@@ -1,0 +1,30 @@
+import { boot } from "./page";
+import { apply, type PageScenario } from "./pageScenarios";
+import { type Node, snapshot } from "./snapshot";
+
+/** Visible text of a snapshot. `body.textContent` would include the inline scripts' source. */
+export function textOf(n: Node): string {
+  return typeof n === "string" ? n : n.c.map(textOf).join("");
+}
+
+export interface PageTrace {
+  id: string;
+  /** One snapshot after boot, then one after each op. */
+  snaps: Node[];
+  text: string;
+}
+
+/** Boot `html` under the shared contract, run the scenario, snapshot after every step. */
+export function playPage(html: string, sc: PageScenario): PageTrace {
+  const page = boot(html, sc.boot);
+  const snaps: Node[] = [snapshot(page.document)];
+  for (const op of sc.ops) {
+    apply(page, op);
+    snaps.push(snapshot(page.document));
+  }
+  if (page.errors.length)
+    throw new Error(`${sc.id}: page errors: ${page.errors.map(String).join("; ")}`);
+  const text = textOf(snaps.at(-1) ?? "");
+  page.window.close();
+  return { id: sc.id, snaps, text };
+}

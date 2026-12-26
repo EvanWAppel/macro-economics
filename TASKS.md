@@ -20,13 +20,15 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 - [x] T-S05 Pin Node (`.node-version`, `engines`) and pnpm (`packageManager`); Vite `assetsInlineLimit: 0`
 
 ## G2 · Oracle
-- [ ] T-O01 Model harness: extract the first `<script>` block, evaluate in `node:vm` with the export shim; test pins the file's SHA-256 and its two script blocks
-- [ ] T-O01b UI-block exposer (D-011): in-memory copy with one line before the block's closing `}` exporting `BASE`, `M`, `run`, `nice`, `sg`, `pct`, `qn`, `chart`, an `R` getter and an `S` setter; booted in jsdom
-- [ ] T-O02 Model runs: 8 levers × 3 strengths × Fed on/off × settings and masks (5 y, 2 y, 1 y, fading, one-off, `n = 8`); JSON round-trip, `-0` encoded; quantized golden files plus exact lockstep (D-009)
-- [ ] T-O03 Page harness and boot contract shared by legacy and TS: classic scripts in jsdom's realm (TS bundled to an inlined IIFE, CSS inlined); stubs in `beforeParse` (`ResizeObserver` with a fire handle, SVG/`#charts` sizes with `#big` at 250 high, `getBoundingClientRect`, `matchMedia`, `document.hidden`, manual `requestAnimationFrame`/`cancelAnimationFrame` and `performance.now`); real URL; self-test that custom properties round-trip
-- [ ] T-O04 Snapshot projection of `<body>`: text, attributes listed in the PRD, input state, styles as property maps, SVG markup with sorted attributes, masthead `--dx`/`--dy`; `STATIC_STYLES` dropped by exact match and pinned to the oracle (D-010); theme toggle excluded by id; numeric tokens quantized in committed files (D-009)
-- [ ] T-O05 Page scenarios: boot, presets, levers at min/mid/max (`input` then `change`), combinations, Fed rule off, durations, scrubber and chart scrub, mini charts and splitter, explainer tabs, zero floor (asserted to trigger), Undo/Reset with glide, resize via the observer, two chart widths
-- [ ] T-O06 Record goldens; legacy harness tests assert legacy matches its own goldens
+- [x] T-O01 Model harness: extract the first `<script>` block, evaluate in `node:vm` with the export shim; test pins the file's SHA-256 and its two script blocks
+- [x] T-O01b UI-block exposer (D-011): in-memory copy with one line before the block's closing `}` exporting `BASE`, `M`, `run`, `nice`, `sg`, `pct`, `qn`, `chart`, an `R` getter and an `S` setter; booted in jsdom
+- [x] T-O02 Model runs: 8 levers × 3 strengths × Fed on/off × settings and masks (5 y, 2 y, 1 y, fading, one-off, `n = 8`); JSON round-trip, `-0` encoded; quantized golden files plus exact lockstep (D-009)
+- [x] T-O03 Page harness and boot contract shared by legacy and TS: classic scripts in jsdom's realm (TS bundled to an inlined IIFE, CSS inlined); stubs in `beforeParse` (`ResizeObserver` with a fire handle, SVG/`#charts` sizes with `#big` at 250 high, `getBoundingClientRect`, `matchMedia`, `document.hidden`, manual `requestAnimationFrame`/`cancelAnimationFrame` and `performance.now`); real URL; self-test that custom properties round-trip
+- [x] T-O04 Snapshot projection of `<body>`: text, attributes listed in the PRD, input state, styles as property maps, SVG markup with sorted attributes, masthead `--dx`/`--dy`; `STATIC_STYLES` dropped by exact match and pinned to the oracle (D-010); theme toggle excluded by id; numeric tokens quantized in committed files (D-009)
+- [x] T-O05 Page scenarios: boot, presets, levers at min/mid/max (`input` then `change`), combinations, Fed rule off, durations, scrubber and chart scrub, mini charts and splitter, explainer tabs, zero floor (asserted to trigger), Undo/Reset with glide, resize via the observer, two chart widths
+- [x] T-O06 Record goldens; legacy harness tests assert legacy matches its own goldens
+
+- [x] T-O07 Scenario text comes from the snapshot, not `body.textContent` (which includes the inline scripts' source, so text checks passed vacuously); zero floor reached with Fed −3, spending mood −4, purchases −2
 
 ## G3 · Model (test-first, against goldens)
 - [ ] T-M01 `src/model/`: `P`, constants, `simOne` typed, float-operation order preserved
