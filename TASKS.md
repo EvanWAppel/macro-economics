@@ -60,9 +60,10 @@ fresh-context review before each merge to `main`. Deadline: live by Sunday 2026-
 - [x] T-P07 Fold in the PR #6 review: runtime CSP guard intercepts every `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`setAttribute` write across all 58 scenarios (mutation-checked against legacy); og.png's fallback font stated honestly; meta description trimmed to 136 characters
 
 ## G6 · Deploy
-- [ ] T-L01 `wrangler.jsonc`: assets `./dist`, no script, `workers_dev` and `preview_urls` off (D-007); wrangler pinned; deploy test; `wrangler dev` curl check of headers on `/`, `/assets/*`, `og.png` and the 404
+- [x] T-L01 `wrangler.jsonc`: assets `./dist`, no script, `workers_dev` and `preview_urls` off (D-007), `build.command` (D-014); wrangler pinned; deploy test; `wrangler dev` curl check of headers on `/`, `/assets/*`, `og.png`, `theme.js`, `favicon.svg` and the 404 (2026-12-26, all present)
+- [x] T-L01b Fold in the PR #7 review: dry-run deploy from a tree without `dist/`, merge-commit instructions, dashboard build command required, DNS note
 - [ ] T-L02 Evan merges the group PRs, connects the repo in Workers Builds and attaches `macro-economics.evanappel.me` (BLOCKED.md)
 - [ ] T-L03 Evan checks the live domain by eye on a phone and a desktop
 - [ ] T-L04 curl smoke test of the live domain: headers, HTTP→HTTPS, injected beacon, `*.workers.dev` closed
 - [ ] T-L05 Update `project.toml` (`deploy`, `origin_urls_closed`) and README; refresh the domain atlas
-- [ ] T-L06 enki PR: `macro-economics` project card in `data/projects.ts`, id added to `data/interactives.ts`, screenshot; Evan merges
+- [~] T-L06 enki PR (EvanWAppel/enki#101 open; merge after launch): `macro-economics` project card in `data/projects.ts`, id added to `data/interactives.ts`, screenshot; Evan merges
