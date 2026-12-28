@@ -165,6 +165,12 @@ Changes from the artifact, all chosen in the interview:
   queries and no script reads `data-theme`, so there are no theme or breakpoint scenarios: the
   CSS-parity test covers those rules, and Evan checks them by eye. The theme toggle (D-012) is
   new markup in the footer, so the snapshot excludes it by id, and its own tests cover it.
+  Glide scenarios snapshot mid-animation (after 1, 10 and 20 frames) and record how many frames
+  each op ran, so easing, duration and interpolation are checked; two boots separate reduced
+  motion from a hidden tab. `#big` sits at a nonzero page offset so the pointer scrub's `- left`
+  is exercised. One known limit: jsdom keeps inline style lengths (`left`, `width`) to 6
+  significant digits through both markup and the CSSOM, so the waterfall and range-mark
+  positions are compared to that precision; custom properties keep full precision.
 - **Shipped-page smoke test.** The harness runs the inlined IIFE build; a separate test boots
   `dist/index.html` with its module script and `theme.js` and checks it renders the boot
   scenario, so the shipped bundle is exercised too.

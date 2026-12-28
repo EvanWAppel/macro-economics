@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>US economy levers</title>
+<meta name="description" content="Move eight levers on the US economy and watch GDP, jobs, inflation, interest rates and debt respond over five years against CBO's forecast.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="US economy levers">
+<meta property="og:description" content="Move eight levers on the US economy and watch GDP, jobs, inflation, interest rates and debt respond over five years against CBO's forecast.">
+<meta property="og:url" content="https://macro-economics.evanappel.me/">
+<meta property="og:image" content="https://macro-economics.evanappel.me/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pull a lever, printed in overlapping blue and red ink, beside a forecast line and a scenario line that part ways">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/theme.js"></script>
+<script type="module" src="/src/main.ts"></script>
+</head><body>
+<header class="band top"><div class="in">
+<h1 aria-label="Pull a lever on the US economy"><span class="pl" data-t="Pull a">Pull a</span> <span class="pl" data-t="lever">lever</span></h1>
+<div class="intro"><p class="say" id="say" aria-live="polite"></p>
+<div><p><span class="ib">Blue ink</span> is the official forecast for the US economy (<a data-c="cboDec"></a>). <span class="ir">Red ink</span> is yours. Where they agree, they print as one. The headline slips sideways with GDP and up or down with inflation.</p></div></div>
+<div class="desk"><div class="bar" id="presets" role="group" aria-label="Ready-made scenarios"></div>
+<div class="strip" id="strip" aria-hidden="true"></div>
+<section class="levers" id="levers" aria-label="Levers"></section>
+<div class="bar"><label><input type="checkbox" id="fedrule" checked><span>Let the Fed respond, using a <a data-c="rules">Taylor rule</a></span></label>
+<label for="dur">Levers stay <select id="dur"><option value="20">for all five years</option><option value="8">for two years</option><option value="4">for one year</option></select></label><span class="sp"></span><span class="ur"><button id="undo">Undo</button><button id="reset">Reset all</button></span></div>
+<section class="res" aria-label="Results"><div class="hero"><div><h3 id="ht"></h3><div class="sub" id="hs"></div>
+<div class="nums"><div class="ir"><b class="fig" id="hv"></b><span>Yours, <output id="qo"></output></span></div><div class="ib b"><b class="fig" id="hb"></b><span>Forecast</span></div></div></div>
+<svg id="big" role="img"></svg><div class="scrub"><input type="range" id="q" min="0" max="19" step="1" aria-label="Quarter to read"><div class="yrs" aria-hidden="true"><span class="y0">2027</span><span class="y1">2028</span><span class="y2">2029</span><span class="y3">2030</span><span class="y4">2031</span></div></div></div>
+<div class="minis" id="charts" role="group" aria-label="Choose the measure to enlarge"></div></section>
+<p class="key"><span class="b"><i></i>CBO forecast</span><span><i></i>Your scenario</span><span class="o"><i></i>Both agree</span><span class="h"><i></i>Range from weak to strong estimates</span></p>
+</div></div></header>
+
+<section class="band field"><div class="in"><div class="lead"><h2>How the effect travels</h2><p id="howp"></p></div>
+<div class="tabs" id="tabs" role="group" aria-label="Choose a lever to explain"></div><ol class="steps" id="steps"></ol></div></section>
+
+<section class="band"><div class="in"><div class="lead"><h2>Which lever is doing the work</h2><p>Start at the blue line, which is the forecast. Each red bar picks up where the last one ended.</p></div>
+<div class="pick"><label for="met">Split the change in</label><select id="met"></select><span id="split"></span></div>
+<div class="bars" id="bars"></div>
+<details><summary>All results by quarter</summary><div class="scroll" tabindex="0"><table id="full"></table></div></details></div></section>
+
+<section class="band hotf"><div class="in"><div class="lead"><h2>Where the economy stands in December 2026</h2>
+<p>Inflation is well above the Fed’s 2% goal while unemployment is low, which is why the Fed is raising rates. Extra spending now adds more to prices and rates than it would in a slump.</p></div><dl class="now">
+<div><dd>4–4.25%</dd><dt>Fed funds target, set December 9 (<a data-c="fomc"></a>)</dt></div>
+<div><dd>3.8%</dd><dt>PCE inflation in the year to November. Core is 3.4% (<a data-c="pce"></a>)</dt></div>
+<div><dd>4.0%</dd><dt>Unemployment in November (<a data-c="jobs"></a>)</dt></div>
+<div><dd>4.3%</dd><dt>Annualized real GDP growth in the third quarter (<a data-c="gdp"></a>)</dt></div>
+<div><dd>5.03%</dd><dt>10-year Treasury yield, December 24 (<a data-c="ten"></a>)</dt></div>
+<div><dd>7.21%</dd><dt>30-year mortgage, December 24 (<a data-c="pmms"></a>)</dt></div>
+<div><dd>$2.0tn</dd><dt>Federal deficit in fiscal 2026, 6.2% of GDP (<a data-c="mbr"></a>)</dt></div>
+<div><dd>101%</dd><dt>Federal debt held by the public, share of GDP (<a data-c="cboFeb"></a>)</dt></div></dl></div></section>
+
+<section class="band"><div class="in"><div class="lead"><h2>Where the numbers come from</h2>
+<p>Economists disagree about how strong most of these effects are. The bold mark is the setting behind each red line. The dots run from the weak setting to the strong one. This is a teaching model, not a forecast.</p></div>
+<table class="stack"><thead><tr><th>Effect</th><th>Weak, central and strong</th><th>Evidence</th></tr></thead><tbody id="ass"></tbody></table></div></section>
+
+<section class="band flush"><div class="in"><div class="lead"><h2>Does it match published results?</h2>
+<p>Your browser runs these tests on the same model that draws the charts. It lands near most benchmarks. It understates the rise in unemployment from tariffs, and its central case for Fed rate moves is on the cautious side.</p></div>
+<table class="stack"><thead><tr><th>Test</th><th>Published</th><th>This model</th></tr></thead><tbody id="chk"></tbody></table></div></section>
+
+<section class="band flush"><div class="in two"><div><h2>What it leaves out</h2>
+<ul class="gap"><li><strong>Expectations.</strong> People here trust that inflation will return to 2%. If that trust broke, inflation would rise faster and cost more to bring down. <a data-c="hazell"></a> argue that this anchoring explains much of inflation’s stability.</li>
+<li><strong>The dollar, stocks and house prices</strong> are only present inside the overall effect of interest rates.</li>
+<li><strong>Bad times are different.</strong> Government spending does more when the economy is slack and the Fed holds still. <a data-c="wr"></a> put the eight-quarter effect of $1 of demand at $0.50 to $2.50 then, against about $0.20 to $0.80 near full capacity.</li>
+<li><strong>Long-run supply.</strong> Tax rates, public investment and immigration also change how much the economy can produce. Those effects are missing here.</li>
+<li><strong>Foreign retaliation</strong> to tariffs is not a separate lever.</li></ul></div>
+<div><h2>How the forecast is set up</h2>
+<ul class="gap"><li>Growth, inflation, unemployment and interest rates follow <a data-c="cboDec"></a> through 2029. I hold the 2029 values for 2030 and 2031.</li>
+<li>Four-quarter growth and inflation in 2027 are worked out from quarterly rates. The early 2026 inflation quarters are inferred from the annual figure.</li>
+<li>The debt path joins up <a data-c="cboFeb"></a> figures for 2026, 2030 and 2036. The deficit is held at its fiscal 2026 share of GDP.</li>
+<li>The mortgage rate is the 10-year yield plus today’s gap of 2.2 points.</li>
+<li>1% of GDP is about $320 billion.</li>
+<li>The federal funds rate can’t fall below zero. When the levers push it there, the lost support shows up as its own bar.</li></ul></div></div></section>
+
+<section class="band foot"><div class="in"><div class="lead"><h2>Read further</h2><p>Data checked December 25, 2026.</p><div class="theme" id="theme" role="group" aria-label="Theme"><span>Theme</span><button data-theme-set="auto" aria-pressed="true">Auto</button><button data-theme-set="light" aria-pressed="false">Light</button><button data-theme-set="dark" aria-pressed="false">Dark</button></div></div><ol class="src" id="src"></ol></div></section>
+
+</body></html>
