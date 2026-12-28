@@ -1,4 +1,4 @@
-import { boot } from "./page";
+import { type BootOptions, boot } from "./page";
 import { apply, type PageScenario } from "./pageScenarios";
 import { type Node, snapshot } from "./snapshot";
 
@@ -18,8 +18,8 @@ export interface PageTrace {
 }
 
 /** Boot `html` under the shared contract, run the scenario, snapshot after every step. */
-export function playPage(html: string, sc: PageScenario): PageTrace {
-  const page = boot(html, sc.boot);
+export function playPage(html: string, sc: PageScenario, boot0: BootOptions = {}): PageTrace {
+  const page = boot(html, { ...boot0, ...sc.boot });
   const snaps: Node[] = [snapshot(page.document)];
   const frames: number[] = [];
   for (const op of sc.ops) {
