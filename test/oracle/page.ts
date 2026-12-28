@@ -12,6 +12,8 @@ export interface BootOptions {
   reducedMotion?: boolean;
   /** `document.hidden`. jsdom says true; a glide needs it false. */
   hidden?: boolean;
+  /** Runs in `beforeParse`, after the stubs, e.g. to instrument the DOM. */
+  instrument?: (window: JSDOM["window"]) => void;
 }
 
 export const BIG_H = 250;
@@ -127,6 +129,7 @@ export function boot(html: string, opts: BootOptions = {}): Page {
           toJSON() {},
         } as DOMRect;
       };
+      opts.instrument?.(window as unknown as JSDOM["window"]);
     },
   });
 

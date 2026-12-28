@@ -38,7 +38,9 @@ describe("stylesheet parity (D-010)", () => {
     const html = await tsPageHtml();
     const shipped = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style>"));
     const squash = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, "");
-    expect(squash(shipped)).toBe(squash(css));
+    // The font faces (D-013) come first, from src/fonts.css; the rest is the sheet unchanged.
+    const noFaces = shipped.replace(/@font-face\s*\{[^}]*\}/g, "");
+    expect(squash(noFaces)).toBe(squash(css));
   });
 
   it("keeps style= out of index.html and any inline style in the shell", () => {
